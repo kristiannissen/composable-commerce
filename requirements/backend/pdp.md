@@ -43,12 +43,15 @@ or same-day-dispatch semantics exist in this contract.
   labels ("2 business days") are never part of the contract. Each
   estimate carries its as-of timestamp. The estimate model owner is
   Open question 1.
-- BR-7: Pack size and MOQ display values per variant SKU come from the
-  Checkout service's published contract: Checkout owns cart validation
-  of MOQ and pack sizes (Architecture.md), so their source of truth
-  stays behind one service boundary. The storefront composes the PDP
-  from gateway calls to both contracts; Catalog never reads Checkout.
-  Contract shape is Open question 2.
+- BR-7: Pack size and MOQ display values per variant SKU arrive as a
+  business event published by Checkout (source of truth: Checkout owns
+  cart validation of MOQ and pack sizes, Architecture.md), projected
+  into a local Catalog read model: transactional outbox on the
+  publisher, processed_events idempotency on the consumer, no HTTP
+  dependency between the services, Catalog never reads Checkout. The
+  event name and payload shape are defined at Gate A; this adds a
+  published event to Checkout's contract (see Open question 2 note on
+  Architecture.md knock-on).
 - BR-8: PDP delivery estimates are advisory: the cart and checkout
   contracts own the binding revalidation. The PDP contract says so
   (scope field on the estimate).
@@ -61,13 +64,15 @@ or same-day-dispatch semantics exist in this contract.
 
 - BR-10: PDP data reflects the catalog primary store, kept current
   through `ProductUpdated` via the transactional outbox. Redelivered
-  events are no-ops (processed_events); updates are idempotent. The
-  visibility window of an update on the PDP read path is Open
-  question 3.
-- BR-11: Anonymous PDP responses contain no net prices and may be
-  cached and statically rendered; authenticated merchant responses are
-  per-request and never served cross-merchant from cache (same rule
-  as backend/plp.md BR-18).
+  events are no-ops (processed_events); updates are idempotent.
+  Freshness is next-request: a PDP query always reflects the last
+  processed event, no configured staleness window. B2B buyers refresh
+  quoted data at repurchase intervals; sub-second consistency would be
+  consumer-retail thinking.
+- BR-11: Anonymous PDP responses contain no prices and no per-account
+  data, and may be cached and statically rendered; authenticated
+  merchant responses are per-request and never served cross-merchant
+  from cache (same rule as backend/plp.md BR-18).
 
 ## Non-functional
 
@@ -89,8 +94,5 @@ or same-day-dispatch semantics exist in this contract.
    Checkout, alongside its VAT and validation role), and does it
    publish those as part of its schema.json or as event projections
    other services keep locally? Decides BR-6 shape.
-2. Pack-size/MOQ read contract: Checkout-published query endpoint, or
-   `ProductUpdated`-style event projected into a local read model?
-3. PDP staleness window for BR-10 (seconds vs. next-request freshness).
-4. Per-variant lead time data (frontend Open question 3): does the
+2. Per-variant lead time data (frontend Open question 1): does the
    estimate model need per-SKU lead times, or per-warehouse only?

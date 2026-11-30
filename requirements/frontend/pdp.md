@@ -16,13 +16,16 @@ not restated here.
 
 Scope: the storefront PDP for one product group. Cart, checkout and
 account flows are separate feature files; the PDP only hands over to
-them.
+them. The storefront sells B2B: prices, MOQ and availability are
+per-account, so ordering is an authenticated-session capability.
 
 ## URL and variants
 
-- FR-1: One PDP per product group. The selected variant is part of the
-  URL, so a fully selected variant is shareable and reopens identically;
-  the group URL is the canonical URL (URL shape: Open question 1).
+- FR-1: One PDP per product group at one canonical group URL. The
+  selected variant is carried in a query parameter (`?variant=<sku>`),
+  so a fully selected variant is shareable and reopens identically,
+  while the anonymous static page stays one HTML document per group
+  (FR-19).
 - FR-2: Variant axes (`variesBy`) each render one selector (same
   pattern as PLP FR-6). Selecting values for every axis resolves one
   variant and updates the page in place: image gallery, SKU, price,
@@ -48,7 +51,7 @@ them.
   4217 currency (canonical schema: per-variant Offer only). Before a
   full selection, the page shows a "from" price: the facing variant's
   price per the backend rule (backend/plp.md BR-11), labeled as "from".
-- FR-8: Net prices render only for an authenticated merchant session.
+- FR-8: Prices render only for an authenticated merchant session.
   Anonymous visitors never see net prices in any served HTML
   (Architecture.md). Anonymous price presentation follows the PLP
   decision (frontend/plp.md Open question 1).
@@ -88,8 +91,11 @@ them.
   state: no add-to-cart, no fabricated urgency. Low-stock messaging
   renders only from real data (backend BR-9); scarcity without data
   behind it is a defect.
-- FR-16: Anonymous visitors get the authenticate CTA per FR-8; whether
-  add-to-cart itself is reachable anonymously is Open question 2.
+- FR-16: The buy box (quantity, add-to-cart) renders only for an
+  authenticated merchant session. Anonymous visitors see an
+  authenticate CTA in its place; anonymous add-to-cart is not a
+  feature. Prices, MOQ and availability are per-account, so an
+  anonymous order line would carry no meaningful data.
 
 ## EU B2C disclosures (full display is PDP scope)
 
@@ -106,7 +112,7 @@ them.
 ## Crawlability and performance
 
 - FR-19: Anonymous PDPs are static-first, server-rendered; merchant
-  sessions with net prices render per request, per Architecture.md. Net
+  sessions with prices render per request, per Architecture.md. Net
   prices never appear in statically cached HTML.
 - FR-20: The PDP embeds schema.org structured data generated from the
   canonical format: the group as one product with per-variant offers and
@@ -127,6 +133,8 @@ them.
 
 - Cart, checkout and their cost/delivery revalidation (separate feature
   files).
+- Anonymous add-to-cart and price-less cart lines (dropped: ordering is
+  a per-account capability, FR-16).
 - Product reviews, ratings, Q&A (no data source in the platform yet).
 - Recommendations, recently viewed, cross-sell bundles.
 - Wishlist and price alerts.
@@ -135,9 +143,5 @@ them.
 
 ## Open questions
 
-1. Variant URL shape: path segments, query param, or hash (affects FR-1,
-   FR-20 and backend BR-5 structured data links)?
-2. Can anonymous visitors add to cart (price-less cart line), or does
-   add-to-cart require an authenticated merchant session (FR-16)?
-3. Is lead-time display per variant needed beyond in/out of stock, and
+1. Is lead-time display per variant needed beyond in/out of stock, and
    with what granularity?
