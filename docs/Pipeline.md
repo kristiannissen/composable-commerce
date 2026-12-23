@@ -175,9 +175,16 @@ One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateform
 
 | Role | Model | Why |
 |---|---|---|
-| Requirements | `mistral-small-4` | Low volume, hybrid reasoning; escalate to `mistral-large-4` for tangled domains |
-| Gherkin | `zai-glm-5.3-flash` | Mechanical, short; different family from the Coder |
+| Requirements | `mistral-5-flash` | Low volume, hybrid reasoning; escalate to `mistral-large-4` for tangled domains |
+| Gherkin | `mistral-5-nano` | Mechanical derivation, cheapest per call; different family from the Coder |
 | Coder | `deepseek-v4.1-flash-1017` | Highest volume, cheapest, built for agentic coding, 1M context |
+| Coder escalation | `mistral-large-4` | The rare hard run: most capable agentic-coding model, wrong price for volume |
+
+Exact slugs are verified once, at the spike, via `GET /v1/models`; the
+5-series is preview-grade on the chat side, so pin GA models for
+Requirements if the API flags them preview. Gherkin tolerates preview
+models: its output is fully checked by scripts anyway. Model IDs live
+only in this config.
 
 `apps/api/config/ai.php`:
 
@@ -187,8 +194,9 @@ return [
     'api_key' => env('MISTRAL_API_KEY'),
     'module_budget_tokens' => 400_000,   // ai:build stops when a module has spent this
     'roles' => [
-        'requirements' => ['model' => 'mistral-small-4', 'max_tokens' => 4000, 'temperature' => 0.1],
-        'gherkin'      => ['model' => 'zai-glm-5.3-flash', 'max_tokens' => 3000, 'temperature' => 0.1],
+        'requirements' => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
+        'gherkin'      => ['model' => 'mistral-5-nano', 'max_tokens' => 3000, 'temperature' => 0.1],
+        // coder model lives in the Pi harness config; escalate to mistral-large-4
     ],
 ];
 ```
