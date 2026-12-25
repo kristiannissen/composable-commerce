@@ -116,7 +116,7 @@ feature (cart, checkout, order confirmation, ...) follows it:
 
 - One file per surface. The second surface cross-references; requirements
   are never duplicated across the two.
-- Shared contracts (`product-schema/`) are linked, never restated.
+- Shared contracts (`requirements/product-schema/`) are linked, never restated.
 - Capabilities are named by role, not by vendor ("the search service");
   a replacement engine must satisfy the same text unchanged.
 - Grounded in cited research where it exists (UX sources for the
@@ -285,7 +285,7 @@ from this paragraph, not from code.
 
 ## Getting started
 
-1. Skeleton in a browser coding session (`docs/Setup.md`), AI-driven like everything else: Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
+1. Skeleton in a browser coding session, AI-driven like everything else: Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
 2. Review `.ai/conventions.md` and the role prompts (requirements, gherkin, tester, coder; healer is theoretical).
 3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> Tester chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
