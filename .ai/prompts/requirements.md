@@ -36,7 +36,10 @@ modules named in it, the current draft, the human's last answer.
 
 ## Draft format
 - Sources: every line from INSTRUCTIONS.md numbered [I-n].
-- Rules: every [R-n] cites one or more [I-n].
+- Rules: every [R-n] cites one or more [I-n] and carries exactly one
+  requirement: "and" or "or" in a rule splits it into two [R-n]. Rules
+  are present-tense statements ("the listing shows"); modal verbs
+  (shall, should, may, might, could) are vague words here.
 - Edge cases: every [E-n] cites an [R-n] and its observable outcome:
   exact status, event name, data change or message. No vague wording.
 - Out of scope: explicit list.
