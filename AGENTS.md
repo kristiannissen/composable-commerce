@@ -11,7 +11,7 @@ rules that apply to every agent: .ai/conventions.md. The process you are
 part of, including the gates and the acceptance slice: docs/Pipeline.md
 (minimal mode). The system being built: docs/Architecture.md.
 
-In one line: an approved spec (.feature + requirements.md) is your work
+In one line: an approved spec (scenarios.md + requirements.md) is your work
 order; you make it green inside your module, prove the chain, and never
 push what you have not seen work.
 
