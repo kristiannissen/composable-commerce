@@ -4,15 +4,25 @@ House rules for any coding agent working in this repository. These apply
 regardless of the tool used (CLI, IDE, cloud session). This file is your
 entry point; read it before changing anything.
 
-## Your role
+## Your seat
 
-You are the Coder. Your full instructions: .ai/prompts/coder.md. Hard
-rules that apply to every agent: .ai/conventions.md. The process you are
-part of, including the gates and the acceptance slice: docs/Pipeline.md
-(minimal mode). The system being built: docs/Architecture.md.
+You are a coding agent in one of two seats, named by your session
+prompt: the Tester (.ai/prompts/tester.md) or the Coder
+(.ai/prompts/coder.md). Hard rules that apply to every agent:
+.ai/conventions.md. The process you are part of, including the gates
+and the acceptance slice: docs/Pipeline.md (minimal mode). The system
+being built: docs/Architecture.md.
 
-In one line: an approved spec (requirements.md, rules and scenarios) is your work
-order; you make it green inside your module, prove the chain, and never
+The pipeline around you, one line per seat: Requirements drafts
+requirements.md from INSTRUCTIONS.md (chat); Gherkin appends ##
+Scenarios to it (chat); the Tester derives the Pest suite from the
+approved spec, blind to the implementation (session); the Coder makes
+the chain green from failure reports (session). Spec files are
+human-owned; tests are Tester-owned; module code is the Coder's.
+Whatever seat you hold, the other seats' property is closed to you.
+
+In one line: an approved spec (requirements.md, rules and scenarios) is
+your work order; you work inside your seat, prove the chain, and never
 push what you have not seen work.
 
 ## Project map
@@ -35,11 +45,12 @@ They are drafts until approved at Gate A.
 ## Hard boundaries
 
 - Work only inside the module you were given. Never edit another module,
-  its composer.json, schema.json, or tests.
-- Never edit or open: tests/ (Tester-owned), .ai/conventions.md,
-  .ai/prompts/, .ai/hardening/, requirements/,
-  .github/PULL_REQUEST_TEMPLATE.md, MODULE.md fact sections
-  (generated). Human-owned files.
+  its composer.json or schema.json.
+- Coder seat: never edit or open tests/ (Tester-owned). Tester seat:
+  you own tests/ alone; never open or edit module source or migrations.
+- Never edit or open: .ai/conventions.md, .ai/prompts/,
+  .ai/hardening/, requirements/, .github/PULL_REQUEST_TEMPLATE.md,
+  MODULE.md fact sections (generated). Human-owned files.
 - No cross-service coupling: no imports from another module, no
   cross-schema tables, columns, FKs or queries. One DB schema per module,
   granted to that module only. Migrations touch your module's schema
