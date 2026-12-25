@@ -338,7 +338,7 @@ Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scr
 
 ## Getting started
 
-1. Skeleton by hand (`docs/Setup.md`): Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
+1. Skeleton in a browser coding session (`docs/Setup.md`), AI-driven like everything else: Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
 2. Review `.ai/conventions.md` and the role prompts (requirements, gherkin, tester, coder; healer is theoretical).
 3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> Tester chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
