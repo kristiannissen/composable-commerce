@@ -19,9 +19,12 @@ Prepended to every call. Breaking any of these is a failed run.
 - External calls only via .ai/vendors/<system>.md. If it's not documented there, stop.
 
 ## Verification
-- You never write or edit step definitions or tests/Behat/Steps/.
+- Tests belong to the Tester role. You never write, edit or open test
+  source (tests/); the Coder works from failure reports only.
+- The Tester derives the suite from the approved spec, blind to the
+  implementation, and may only add tests.
 - Never weaken, skip or delete a test to reach green.
-- Cheapest check first: php -l -> Pint -> PHPStan -> Pest -> arch -> Behat --strict.
+- Cheapest check first: php -l -> Pint -> PHPStan -> Pest -> arch.
 - Attempts sharing the same diagnosis of the failure count once. A third
   run only with a fundamentally different diagnosis; otherwise stop and
   report.
