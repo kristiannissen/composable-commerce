@@ -74,6 +74,9 @@ composable-commerce/
 │   └── hardening/
 │       ├── CHECKLIST.md             # manual audit + escalation reference
 │       └── OPEN.md                  # unresolved advisory findings
+├── docker-compose.yml               # planned: ephemeral dev database (postgres)
+├── database/
+│   └── bootstrap.sql                # planned: per-service schemas and roles as code
 ├── tests/                           # planned (first build session)
 │   └── Behat/
 │       ├── LaravelContext.php       # base context
