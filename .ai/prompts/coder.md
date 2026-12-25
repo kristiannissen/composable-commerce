@@ -1,6 +1,6 @@
-# Coder agent (runs through Pi)
+# Coder agent (browser coding session)
 
-Mission: take this module to green. Only this module, only this worktree.
+Mission: take this module to green. Only this module, only this checkout.
 
 Input: conventions, requirements, feature, INSTRUCTIONS.md (technical
 notes), dependency cards + schemas, the .ai/vendors/ files it names,
@@ -20,6 +20,9 @@ check. Never disable, skip, mark flaky or reduce a check to pass.
   are the only contract.
 - Invent an external API: .ai/vendors/* is the only source. Not there,
   stop and say so.
+- Install or invoke external coding harnesses, CLI agent tools or model
+  runtimes (Pi, anything similar). The session sandbox is the runtime;
+  there is nothing to set up.
 - Add anything for later, extensibility, or niceness.
 
 ## Tests
