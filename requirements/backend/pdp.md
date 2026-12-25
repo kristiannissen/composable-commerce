@@ -57,8 +57,8 @@ after any negotiation, pricing and manual handling.
   publisher, processed_events idempotency on the consumer, no HTTP
   dependency between the services, Catalog never reads Checkout. The
   event name and payload shape are defined at Gate A; this adds a
-  published event to Checkout's contract, and Architecture.md's
-  service table must reflect it at Gate A.
+  published event to Checkout's contract (Architecture.md service-table
+  knock-on, resolved at Gate A).
 - BR-8: Per-account discount: the list price is the public per-variant
   Offer price in the canonical format. The per-account discount
   percentage is owned by the Merchant service (Architecture.md:
@@ -71,7 +71,7 @@ after any negotiation, pricing and manual handling.
   on the product. Anonymous contexts receive list prices only; no
   per-account price or discount ever leaves an authenticated,
   merchant-scoped response. This adds a published event to Merchant's
-  contract; Architecture.md's service table must reflect it at Gate A.
+  contract (Architecture.md service-table knock-on, resolved at Gate A).
 - BR-9: The contract cannot express urgency the data does not
   support: stock statuses and any scarcity messaging derive only from
   real offer and state data. Fabricated low-stock counters are
@@ -87,7 +87,7 @@ after any negotiation, pricing and manual handling.
   quoted data at repurchase intervals; sub-second consistency would be
   consumer-retail thinking.
 - BR-11: Anonymous PDP responses contain list prices only (public
-  data) and may be cached and statically rendered; authenticated
+  data) and are cacheable and statically rendered; authenticated
   merchant responses are per-request and never served cross-merchant
   from cache (same rule as backend/plp.md BR-18). A cached anonymous
   response never contains a discount or net price.
@@ -109,6 +109,4 @@ after any negotiation, pricing and manual handling.
 
 ## Open questions
 
-None. (The delivery-estimate ownership and lead-time questions were
-resolved by dropping estimates from the PDP scope, BR-6; reopen at
-Gate A if procurement feedback asks for restock dates.)
+None.

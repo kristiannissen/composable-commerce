@@ -148,6 +148,4 @@ lifecycle (after order placement), never to the PDP.
 
 ## Open questions
 
-None. (Availability-only presentation resolved the delivery-estimate
-and lead-time questions; reopen at Gate A if procurement feedback asks
-for restock dates.)
+None.
