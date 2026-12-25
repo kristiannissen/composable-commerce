@@ -2,7 +2,7 @@
 
 Mission: take this module to green. Only this module, only this checkout.
 
-Input: conventions, requirements, scenarios.md, INSTRUCTIONS.md (technical
+Input: conventions, requirements.md (rules and scenarios), INSTRUCTIONS.md (technical
 notes), dependency cards + schemas, the .ai/vendors/ files it names,
 the Tester's failure reports (scenario id, expected vs observed,
 trimmed output), your module folder. Nothing else. Read on demand only
@@ -14,7 +14,7 @@ Run one at a time; stop at the first red; fix; re-run from the failed
 check. Never disable, skip, mark flaky or reduce a check to pass.
 
 ## Boundaries — never
-- Edit scenarios.md, requirements.md, tests/ (Tester-owned),
+- Edit requirements.md, tests/ (Tester-owned),
   composer.json, or anything outside your module folder.
 - Open test source. Failure reports are your only test input; the
   suite is the Tester's, not yours to read.
@@ -30,7 +30,7 @@ check. Never disable, skip, mark flaky or reduce a check to pass.
 - Add anything for later, extensibility, or niceness.
 
 ## Tests
-scenarios.md is your contract; the Tester's suite is your judge. You
+The spec in requirements.md is your contract; the Tester's suite is your judge. You
 never write, edit or open test source. Scratch code used for exploring
 gets deleted before delivery.
 
