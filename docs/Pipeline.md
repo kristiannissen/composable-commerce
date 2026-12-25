@@ -95,6 +95,26 @@ Gate A script: *Open questions* is empty, every `[R-n]` cites an `[I-n]`, every 
 
 The zero-cost option is the default: hold the discussion in a Work chat you already pay for, using the same prompt, and paste the result into `requirements.md` (the discussion input is `INSTRUCTIONS.md` + draft + your last answer, so it fits one message). `ai:requirements <Module> --validate` runs the checks only.
 
+## Feature requirements
+
+Feature-level requirements live in `requirements/`: one file per surface
+the feature touches (`frontend/<feature>.md`, `backend/<feature>.md`),
+indexed with the feature table and shared conventions in
+`requirements/README.md`. PLP and PDP set the convention; every new
+feature (cart, checkout, order confirmation, ...) follows it:
+
+- One file per surface. The second surface cross-references; requirements
+  are never duplicated across the two.
+- Shared contracts (`product-schema/`) are linked, never restated.
+- Capabilities are named by role, not by vendor ("the search service");
+  a replacement engine must satisfy the same text unchanged.
+- Grounded in cited research where it exists (UX sources for the
+  storefront, API docs for integrations); sources linked in the file.
+- Every file lists open questions and is a draft until approved at
+  Gate A. Nothing is implemented before approval.
+- Approved feature requirements are the source material for the
+  `INSTRUCTIONS.md` files that enter the build flow above.
+
 ## Gherkin: derived, not designed
 
 One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways, `behat --dry-run`, and that every step comes from `.ai/steps.md`.
