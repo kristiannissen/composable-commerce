@@ -78,6 +78,38 @@ failure twice earns a check: conventions grow only from repeated real
 failures. Scripts earn their place the same way: an ai:* command exists
 only after the manual step it wraps has repeated.
 
+## Agent configuration
+
+There is no runtime config and no credentials. An agent's configuration
+is three versioned repo files plus one human act at session start:
+
+- `conventions.md` — prepended to every role, every call: hard rules.
+- `.ai/prompts/<role>.md` — the role's config: mission, exact input
+  list, boundaries, stops, output. Protected files; agents never edit
+  their own configuration.
+- `AGENTS.md` — auto-read by every coding session as the entry file.
+- **The model picker** — the only setting touched by hand. The model is
+  chosen per role when the chat or session is opened, per the table in
+  `docs/Pipeline.md`: Requirements and Tester on mistral-5-flash,
+  Gherkin on mistral-5-nano, the Coder on deepseek-v4.1-flash-1017,
+  escalation on mistral-large-4.
+
+Nothing else is configurable: no temperature tuning (picker defaults;
+the prompts make outputs mechanical), no API key (development is
+subscription-billed, browser-only), no env flags.
+
+Model choice is verified, not enforced: the Coder's delivery report
+states the model family it runs on, one word, and a wrong family means
+the session was opened on the wrong model. Family-level checks are
+reliable; exact slugs are not.
+
+| Role | Vehicle | Gets | Never sees |
+|---|---|---|---|
+| Requirements | Work chat | prompt, conventions, INSTRUCTIONS.md, SYSTEM_MAP.md, cards, draft | code |
+| Gherkin | Work chat | prompt, conventions, approved requirements.md, cards | code |
+| Tester | coding session | prompt, conventions, requirements.md (rules + scenarios), dependency schemas, vendors files | the implementation |
+| Coder | coding session | AGENTS.md, coder.md, requirements.md, cards, vendors, failure reports, module folder | test source |
+
 ## Folder structure
 
 ```text
