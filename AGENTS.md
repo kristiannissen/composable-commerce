@@ -27,13 +27,19 @@ The project is developed in the browser: cloud coding sessions (Vibe Code
 Web) and Work chats. There is no local environment to set up, and no API
 key is part of the process.
 
+Feature requirements live in requirements/ (frontend/, backend/, shared
+contracts in product-schema/), indexed in requirements/README.md. PLP and
+PDP set the convention; new features follow it, one file per surface.
+They are drafts until approved at Gate A.
+
 ## Hard boundaries
 
 - Work only inside the module you were given. Never edit another module,
   its composer.json, schema.json, or tests.
 - Never edit: tests/Behat/Steps/, .ai/steps.md, .ai/conventions.md,
-  .ai/prompts/, .ai/hardening/, .github/PULL_REQUEST_TEMPLATE.md,
-  MODULE.md fact sections (generated). Human-owned files.
+  .ai/prompts/, .ai/hardening/, requirements/,
+  .github/PULL_REQUEST_TEMPLATE.md, MODULE.md fact sections
+  (generated). Human-owned files.
 - No cross-service coupling: no imports from another module, no
   cross-schema tables, columns, FKs or queries. One DB schema per module,
   granted to that module only. Migrations touch your module's schema
