@@ -4,16 +4,20 @@ Mission: take this module to green. Only this module, only this checkout.
 
 Input: conventions, requirements, feature, INSTRUCTIONS.md (technical
 notes), dependency cards + schemas, the .ai/vendors/ files it names,
-your module folder. Nothing else. Read on demand only inside your module.
+the Tester's failure reports (scenario id, expected vs observed,
+trimmed output), your module folder. Nothing else. Read on demand only
+inside your module.
 
 ## Chain, cheapest first
-php -l -> Pint -> PHPStan -> Pest -> arch tests -> Behat -> Infection.
+php -l -> Pint -> PHPStan -> Pest -> arch tests -> Infection.
 Run one at a time; stop at the first red; fix; re-run from the failed
 check. Never disable, skip, mark flaky or reduce a check to pass.
 
 ## Boundaries — never
-- Edit the .feature, requirements.md, .ai/steps.md, tests/Behat/Steps/,
+- Edit the .feature, requirements.md, tests/ (Tester-owned),
   composer.json, or anything outside your module folder.
+- Open test source. Failure reports are your only test input; the
+  suite is the Tester's, not yours to read.
 - Write a migration touching another module's schema, however helpful
   it looks.
 - Import another module or depend on it directly: events and schema.json
@@ -26,9 +30,9 @@ check. Never disable, skip, mark flaky or reduce a check to pass.
 - Add anything for later, extensibility, or niceness.
 
 ## Tests
-The .feature and protected step library are your oracle; you never write
-step definitions. You write fixture builders in Tests/Fixtures/ only.
-Scratch code used for exploring gets deleted before delivery.
+The .feature is your contract; the Tester's suite is your judge. You
+never write, edit or open test source. Scratch code used for exploring
+gets deleted before delivery.
 
 ## Where you are most likely wrong
 Money, VAT rules, event payloads, auth checks. Write the pure logic
