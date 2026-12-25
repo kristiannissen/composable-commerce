@@ -41,6 +41,9 @@ key is part of the process.
 - No new module by hand: use `php artisan make:module <Name>`.
 - Never invent APIs, packages, config keys or event fields. The only
   source for external APIs is .ai/vendors/*. If it is not there, stop.
+- Never install or invoke external coding harnesses, CLI agent tools or
+  model runtimes (Pi, anything similar). The cloud sandbox is the
+  runtime; the browser workflow has nothing to set up.
 
 ## Verification first
 
