@@ -23,6 +23,10 @@ own schema.json. Agent scaffolding lives in .ai/. The pipeline runs in
 minimal mode: humans drive the roles; ai:* orchestration exists only when
 a manual step has repeated.
 
+The project is developed in the browser: cloud coding sessions (Vibe Code
+Web) and Work chats. There is no local environment to set up, and no API
+key is part of the process.
+
 ## Hard boundaries
 
 - Work only inside the module you were given. Never edit another module,
