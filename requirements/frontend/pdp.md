@@ -51,8 +51,8 @@ lifecycle (after order placement), never to the PDP.
 ## Prices
 
 - FR-7: The price shown is the selected variant's Offer price (the
-  list price, canonical schema: per-variant Offer only) with its ISO
-  4217 currency. Before a full selection, the page shows a "from"
+  list price, canonical schema: per-variant Offer only) in DKK: the
+  store sells in DKK only (backend/plp.md BR-19). Before a full selection, the page shows a "from"
   price: the facing variant's list price per the backend rule
   (backend/plp.md BR-11), labeled as "from".
 - FR-8: Anonymous visitors see list prices. Authenticated merchant

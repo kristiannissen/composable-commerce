@@ -33,10 +33,10 @@ feature and reuses this contract shape with an added query parameter.
   prices. Authenticated merchant contexts additionally receive the
   account's discount percentage and net price; the discount semantics
   are owned by the PDP contract ([backend/pdp.md](pdp.md) BR-8).
-- BR-19: Viewer context includes market/currency. Prices and the price
-  facet are computed for exactly one currency per response, from the
-  canonical format's per-variant offers for that market; a response never
-  mixes currencies.
+- BR-19: The store sells in DKK only. The contract carries no market
+  or currency parameter; per-variant Offer prices, the price facet, the
+  facing rule (BR-11) and price sorting operate on DKK prices. A
+  response contains DKK prices only.
 
 ## Faceting semantics
 
@@ -73,7 +73,7 @@ feature and reuses this contract shape with an added query parameter.
   Variant axes and variant attributes participate in filtering while the
   listing item stays collapsed to one group. The facing rule is
   deterministic and documented in the contract: the facing variant is
-  the lowest-priced in-stock variant in the viewer's currency (BR-3);
+  the lowest-priced in-stock variant (BR-19: DKK);
   the canonical format carries no merchandiser-facing field, so the
   facing derives from offer data, no schema addition.
 - BR-20: Availability semantics: a listing item is in stock iff at least

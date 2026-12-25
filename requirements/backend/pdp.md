@@ -26,8 +26,8 @@ after any negotiation, pricing and manual handling.
   is stored on the product.
 - BR-2: Reachable only through the gateway with signed requests
   (X-Signature HMAC, conventions.md); no public unsigned route. Same
-  viewer-context scoping as the PLP: merchant-account context, one
-  currency per response. Anonymous contexts receive list prices only,
+  viewer-context scoping as the PLP: merchant-account context; prices
+  are DKK only (backend/plp.md BR-19). Anonymous contexts receive list prices only,
   never per-account data; authenticated merchant contexts additionally
   receive the account's discount percentage and net price (BR-8).
 - BR-3: A variant-ref query returns the same group document with that

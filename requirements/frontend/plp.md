@@ -23,7 +23,7 @@ feature file (`search`, later).
   styling, same positions, so the list is scannable.
 - FR-3: Card shows: product image, group name, brand, the selected
   variant's SKU (once one is selected), key category attributes, price
-  with currency (FR-6, FR-12, FR-23). Attributes are styled distinctly
+  in DKK (FR-6, FR-12, FR-23). Attributes are styled distinctly
   from the title, separated by spacing or line breaks, not run into the
   title.
 
@@ -72,8 +72,9 @@ feature file (`search`, later).
   with the list price, same presentation as the PDP
   ([pdp.md](pdp.md) FR-8). Per-account net prices never render for
   anonymous visitors (Architecture.md).
-- FR-23: Prices render with their ISO 4217 currency (per-variant Offer
-  in the canonical schema). Before a variant is selected, the card shows
+- FR-23: Prices render in DKK: the store sells in DKK only (backend
+  BR-19); no currency choice exists in any contract. Before a variant
+  is selected, the card shows
   a "from" price: the facing variant's price per the backend rule
   (BR-11). Once a variant is selected, the card shows that variant's
   exact Offer price and availability.
@@ -136,8 +137,8 @@ feature file (`search`, later).
 - EU B2C disclosure presentation (material composition full text,
   guarantee terms, Digital Product Passport link): indexed and compared
   as attributes, but their full display is PDP scope.
-- Multi-currency/market switching UI: the currency comes from the viewer
-  context, one currency per response.
+- Currency and market selection: the store sells in DKK only
+  (backend BR-19).
 
 ## Open questions
 
