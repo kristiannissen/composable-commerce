@@ -126,6 +126,13 @@ feature (cart, checkout, order confirmation, ...) follows it:
 
 One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The file is written by humans, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
 
+Format guardrails, script-checkable: spec files are policed by the
+conventions.md word list, so "appropriate" or "as needed" is a failed
+check and ambiguity surfaces at your skim, not inside the build. Specs
+stay declarative: a spec file states facts and never carries
+instructions to an agent, which also makes it a dead end for prompt
+injection from LLM-drafted requirements.
+
 Execution belongs to the Tester role: a separate session derives the Pest suite from the approved spec, blind to the implementation, speaking in events, statuses, HTTP responses and stored state. The Tester may only add tests; weakening one is a stop-and-report. The Coder never opens test source: it works from failure reports (scenario id, expected vs observed, trimmed output). No agent grades its own work, no suite can be bent to fit the code, and the chain, not an agent, is the grader. Enforcement honesty: in a shared repo the blindness is prompt-enforced and audit-checked; the scripted mode's separate worktree is the upgrade if special-casing ever shows up.
 
 ## Gate B: the acceptance slice
@@ -221,7 +228,7 @@ Every LLM output gets verified by a script or by you.
 | Stage | Risk | Check |
 |---|---|---|
 | Requirements | Invented rules | Each rule cites `[I-n]` from `INSTRUCTIONS.md`; a script rejects missing or unknown citations. Each `[E-n]` cites an `[R-n]` and states its outcome. Gate A requires empty *Open questions*. |
-| Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways. You skim. |
+| Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways and rejects the conventions.md vague-word list in spec files. You skim. |
 | External APIs | Invented endpoints/fields | `.ai/vendors/<system>.md` is the only API source; `Http::preventStrayRequests()`; sandbox run before delivery. |
 | Code | Non-existent classes or packages | PHPStan level 8, arch tests; `composer.json` protected. |
 | Tests | Tests that can't fail | Tester derives the suite blind to the implementation, from the approved spec only; `Http::fake()` only for external systems; Infection on the module; the Coder never sees test source. |
