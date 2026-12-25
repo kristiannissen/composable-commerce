@@ -41,7 +41,7 @@ INSTRUCTIONS.md            human notes, business and technical, per module
   -> requirements chat     Vibe Work + .ai/prompts/requirements.md
   -> Gate A                human approval of requirements.md
   -> gherkin chat          derived .feature; steps only from .ai/steps.md
-  -> build session         coder agent (Vibe Code / Pi) to green:
+  -> build session         coder agent (Vibe Code Web) to green:
                            lint, Pint, PHPStan, Pest, arch, Behat
   -> Gate B                human acceptance slice; push only on ok
                            (diagnosis-based attempts, max 3 runs + 1
