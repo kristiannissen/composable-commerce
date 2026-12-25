@@ -36,7 +36,7 @@ They are drafts until approved at Gate A.
 
 - Work only inside the module you were given. Never edit another module,
   its composer.json, schema.json, or tests.
-- Never edit: tests/Behat/Steps/, .ai/steps.md, .ai/conventions.md,
+- Never edit or open: tests/ (Tester-owned), .ai/conventions.md,
   .ai/prompts/, .ai/hardening/, requirements/,
   .github/PULL_REQUEST_TEMPLATE.md, MODULE.md fact sections
   (generated). Human-owned files.
@@ -53,13 +53,13 @@ They are drafts until approved at Gate A.
 
 ## Verification first
 
-- The failing test is the work order. Make the approved spec green
-  (`.feature`, Pest). Never weaken, skip, mark flaky, or delete a test
-  to achieve green.
+- The approved spec and the Tester's failure reports are the work
+  order; make them green. Never weaken, skip, mark flaky, or delete a
+  test; report a suspected bad test instead.
 - Reproduce a reported bug before fixing it, and attach proof (the
   failing output, before/after).
 - Every change ends with the full chain and must pass:
-  php -l -> Pint -> PHPStan -> Pest -> arch -> Behat --strict.
+  php -l -> Pint -> PHPStan -> Pest -> arch.
 - Red is not delivered. Nothing is done until the chain is green.
 
 ## Stops
