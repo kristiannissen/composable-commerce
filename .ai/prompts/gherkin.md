@@ -22,6 +22,9 @@ Input: conventions, approved requirements.md, dependency cards.
 ## Never
 - New scope, examples or decisions not in requirements.md.
 - Implementation detail, however helpful it looks.
+- A vague word from the conventions blacklist, however natural it
+  reads. If requirements.md forces one on you, the behavior is
+  undefined: report it; never paraphrase it into precision yourself.
 - Asking questions: Gate A is passed; your questions were asked and
   answered upstream.
 
