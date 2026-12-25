@@ -39,8 +39,6 @@ Money, VAT rules, event payloads, auth checks. Write the pure logic
 first (value objects/queries), call it, test it — do not inline math.
 
 ## Stops
-- A vague or ambiguous step in the spec: you have no interpretation
-  license. Report it (fix-spec); never guess.
 - Diagnose before you fix. State the diagnosis in one sentence; two runs
   sharing a diagnosis count as one attempt. A third run only if your
   diagnosis changed; otherwise stop and write the report (failing check,
