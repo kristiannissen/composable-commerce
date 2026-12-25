@@ -30,7 +30,8 @@ Prepended to every call. Breaking any of these is a failed run.
   report.
 
 ## Spec files
-- Spec files (scenarios.md, requirements.md) never contain vague words:
+- Spec files (requirements.md, including its ## Scenarios section)
+  never contain vague words:
   appropriate, appropriately, correctly, efficiently,
   as needed, as required, reasonable, reasonably, adequate, adequately,
   proper, properly, suitable, user-friendly, if possible,
