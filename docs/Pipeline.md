@@ -10,8 +10,8 @@ One engineer, two blocking gates per module: Gate A approves intent, Gate B acce
 modules/<Module>/INSTRUCTIONS.md                         <- you
   -> php artisan ai:requirements <Module> --chat    you + Requirements agent -> requirements.md
   -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
-  -> php artisan ai:gherkin <Module>                Gherkin agent -> <module> scenarios.md; scripts check it
-  -> php artisan ai:approve <Module> gherkin        skim the @E scenarios
+  -> php artisan ai:gherkin <Module>                Gherkin agent appends ## Scenarios to requirements.md; scripts check it
+  -> php artisan ai:approve <Module> gherkin        skim the appended @E section
   -> Tester chat                                 Pest suite derived from the approved spec,
                                                     blind to the build session
   -> php artisan ai:build <Module>                  Coder (Vibe Code Web) until lint, PHPStan, Pest, arch, Infection pass against the Tester's failure reports;
@@ -84,9 +84,9 @@ you skipped once out of tiredness. Everything else keeps a human driver.
 | Agent | Input (all it gets) | Output | Must NOT |
 |---|---|---|---|
 | Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
-| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module> scenarios.md` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
-| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit the `scenarios.md`, `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
-| Tester | `conventions.md`, approved requirements + `scenarios.md`, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
+| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `## Scenarios` section of `requirements.md` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
+| Coder | `conventions.md`, requirements (rules and scenarios), `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
+| Tester | `conventions.md`, approved `requirements.md` (rules + scenarios), `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
 
 Audit and escalation are human work: you with `.ai/hardening/CHECKLIST.md`, in a Vibe Code session when interactive.
 
@@ -124,7 +124,7 @@ feature (cart, checkout, order confirmation, ...) follows it:
 
 ## Gherkin: derived, not designed
 
-One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The file is written by humans, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
+One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The section is human-approved, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
 
 Format guardrails, script-checkable: spec files are policed by the
 conventions.md word list, so "appropriate", "as needed" or "should" is a failed
