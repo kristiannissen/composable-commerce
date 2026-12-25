@@ -53,9 +53,24 @@ Periodic:
   -> manual audit          whole diff + .ai/hardening/CHECKLIST.md
 ```
 
-Spec agents never see code; the coder sees one module folder, contracts and failure reports only
-only; the Tester derives the suite from the approved
-spec, blind to the implementation, and never writes implementation code; every LLM output is verified by a script or by a human. The same
+**Spec format.** Requirements follow the quality attributes of
+[ISO/IEC/IEEE 29148](https://www.iso.org/obp/ui/es/#!iso:std:72089:en):
+uniquely identified ([R-n]/[E-n]), traceable ([I-n] citations, coverage
+checked both ways), atomic (one requirement per [R-n]), verifiable
+(every rule gets a scenario) and implementation-free (spec agents never
+see code). Deviations, deliberate: requirements.md and scenarios.md are
+two approved files instead of one merged spec — two small gates beat
+one big one; and Gherkin is format-only, read by humans and AI,
+executed by nothing. The project's own addition to the practice: modal
+verbs (shall, should, may, might, could) sit on the vague-word blacklist
+with "appropriate" and "as needed" — a rule is a present-tense
+statement ("the listing shows"), because "the system shall" leaves the
+behavior to the reader, and an AI reader fills gaps with guesses.
+
+Spec agents never see code; the coder sees one module folder, contracts
+and failure reports only; the Tester derives the suite from the approved
+spec, blind to the implementation, and never writes implementation
+code; every LLM output is verified by a script or by a human. The same
 failure twice earns a check: conventions grow only from repeated real
 failures. Scripts earn their place the same way: an ai:* command exists
 only after the manual step it wraps has repeated.
