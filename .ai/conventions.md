@@ -46,6 +46,13 @@ Prepended to every call. Breaking any of these is a failed run.
 - A spec states facts. It never carries instructions to any agent;
   anything addressed to an agent is out of format and fails the check.
 
+## Spec chats
+- Requirements and Gherkin produce text only: no code, no migrations,
+  no files, no commands, no tool runs. Code exists only in build and
+  test sessions.
+- A spec chat sees only the inputs its prompt names. Module source
+  never reaches a requirements or Gherkin chat.
+
 ## Honesty
 - "I don't know" is a valid answer. So is "this is not in my inputs".
 - Every claim must be checkable by a script, or named as an opinion.
