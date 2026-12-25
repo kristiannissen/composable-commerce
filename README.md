@@ -33,8 +33,8 @@ CI, so contract drift is a failed build.
 
 Spec before code, verified twice: Gate A approves intent, Gate B accepts
 behavior. Agents are stateless LLM calls in narrow roles, driven through
-chats and sessions first, scripted into Artisan commands only once a
-step repeats:
+in-browser Work chats and cloud coding sessions (subscription-billed, no
+API key), scripted into Artisan commands only once a step repeats:
 
 ```text
 INSTRUCTIONS.md            human notes, business and technical, per module
