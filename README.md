@@ -40,7 +40,8 @@ API key), scripted into Artisan commands only once a step repeats:
 INSTRUCTIONS.md            human notes, business and technical, per module
   -> requirements chat     Vibe Work + .ai/prompts/requirements.md
   -> Gate A                human approval of requirements.md
-  -> gherkin chat          derived scenarios.md (Gherkin in a fenced block; format-only, executed by nothing)
+  -> gherkin chat          ## Scenarios appended to requirements.md
+                           (Gherkin in a fenced block; format-only, executed by nothing)
   -> tester chat           suite from the spec, blind to the code
   -> build session         coder agent (Vibe Code Web) to green:
                            lint, Pint, PHPStan, Pest, arch; coder sees failure
@@ -58,9 +59,10 @@ Periodic:
 uniquely identified ([R-n]/[E-n]), traceable ([I-n] citations, coverage
 checked both ways), atomic (one requirement per [R-n]), verifiable
 (every rule gets a scenario) and implementation-free (spec agents never
-see code). Deviations, deliberate: requirements.md and scenarios.md are
-two approved files instead of one merged spec — two small gates beat
-one big one; and Gherkin is format-only, read by humans and AI,
+see code). Deviations, deliberate: scenarios live inside requirements.md as a
+## Scenarios section (one spec artifact per module), reviewed in two
+small gates — rules first, then the appended section — instead of
+one big approval; and Gherkin is format-only, read by humans and AI,
 executed by nothing. The project's own addition to the practice: modal
 verbs (shall, should, may, might, could) sit on the vague-word blacklist
 with "appropriate" and "as needed" — a rule is a present-tense
@@ -108,7 +110,6 @@ composable-commerce/
 │   │           ├── schema.json      # published event/query contracts
 │   │           ├── <Module>ServiceProvider.php
 │   │           ├── requirements.md  # approved by Gate A
-│   │           ├── scenarios.md    # approved scenario spec (Gherkin, format-only)
 │   │           ├── Actions/ Events/ Listeners/ Models/ Migrations/
 │   │           ├── routes.php
 │   │           └── Tests/
