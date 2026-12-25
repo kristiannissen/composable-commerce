@@ -4,6 +4,8 @@ One folder per surface:
 
 - `frontend/` — the headless storefront
 - `backend/` — standalone services behind the gateway
+- `dinero/` — the Dinero API reference that constrains SalesOrder and
+  Accounting requirements; a reference, never a runtime dependency
 
 Each feature gets one file per surface it touches
 (`<surface>/<feature>.md`). The second surface cross-references the
@@ -25,3 +27,4 @@ the same text unchanged.
 | Product schema | shared: [product-schema/](product-schema/README.md) | | draft |
 | Cart | [frontend/cart.md](frontend/cart.md) | [backend/cart.md](backend/cart.md) | approved |
 | Checkout | [frontend/checkout.md](frontend/checkout.md) | [backend/checkout.md](backend/checkout.md) | approved |
+| Dinero reference | shared: [dinero/](dinero/README.md) | | reference for SalesOrder, Accounting |
