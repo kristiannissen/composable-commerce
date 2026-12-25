@@ -10,7 +10,7 @@ One engineer, two blocking gates per module: Gate A approves intent, Gate B acce
 modules/<Module>/INSTRUCTIONS.md                         <- you
   -> php artisan ai:requirements <Module> --chat    you + Requirements agent -> requirements.md
   -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
-  -> php artisan ai:gherkin <Module>                Gherkin agent -> <module>.feature; scripts check it
+  -> php artisan ai:gherkin <Module>                Gherkin agent -> <module> scenarios.md; scripts check it
   -> php artisan ai:approve <Module> gherkin        skim the @E scenarios
   -> Tester chat                                 Pest suite derived from the approved spec,
                                                     blind to the build session
@@ -84,9 +84,9 @@ you skipped once out of tiredness. Everything else keeps a human driver.
 | Agent | Input (all it gets) | Output | Must NOT |
 |---|---|---|---|
 | Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
-| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module>.feature` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
-| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
-| Tester | `conventions.md`, approved requirements + `.feature`, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
+| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module> scenarios.md` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
+| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit the `scenarios.md`, `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
+| Tester | `conventions.md`, approved requirements + `scenarios.md`, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
 
 Audit and escalation are human work: you with `.ai/hardening/CHECKLIST.md`, in a Vibe Code session when interactive.
 
