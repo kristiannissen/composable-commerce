@@ -12,9 +12,11 @@ modules/<Module>/INSTRUCTIONS.md                         <- you
   -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
   -> php artisan ai:gherkin <Module>                Gherkin agent -> <module>.feature; scripts check it
   -> php artisan ai:approve <Module> gherkin        skim the @E scenarios
-  -> php artisan ai:build <Module>                  Coder (Vibe Code Web) until lint, PHPStan, Pest, arch, Behat, Infection pass;
+  -> Tester chat                                 Pest suite derived from the approved spec,
+                                                    blind to the build session
+  -> php artisan ai:build <Module>                  Coder (Vibe Code Web) until lint, PHPStan, Pest, arch, Infection pass against the Tester's failure reports;
                                                    every new event has an outbox write, every listener a dedup check.
-                                                   A module touching the event bus runs the queue-driver Behat once.
+                                                   A module touching the event bus runs the queue-driver suite once.
                                                    Attempts sharing a diagnosis count once; a third run needs a
                                                    new diagnosis, else escalation. Max per module: three Coder
                                                    runs + one escalation session.
@@ -39,14 +41,18 @@ same:
 
 - Requirements and Gherkin: a chat with .ai/prompts/<role>.md pasted in
   plus the inputs the prompt names. Same output, no PHP around it.
+- Tester: a chat with .ai/prompts/tester.md deriving the Pest suite
+  from the approved spec, blind to the build session. Failure reports
+  are pasted into the Coder session; code never goes the other way.
 - Coder: a Vibe Code Web session (browser, cloud sandbox) with AGENTS.md
-  and .ai/prompts/coder.md as instructions. No coding harness is
-  installed or invoked in this mode; the cloud sandbox is the runtime.
+  and .ai/prompts/coder.md as instructions, working from the spec and
+  failure reports only. No coding harness is installed or invoked in
+  this mode; the cloud sandbox is the runtime.
 - You are the scripts: citation, coverage and vocabulary checks are your
   read of the draft. The gates and the slice never change.
 - Automated from day one (the whole protection layer at this scale): pest
-  arch tests on module folders, a .feature-steps-subset-of-steps.md
-  check, one CI workflow running the chain.
+  arch tests on module folders, a scenario-coverage check ([R-n] and
+  @E-n both ways), one CI workflow running the chain.
 - Deferred until earned: ai:* commands, spend.csv, SYSTEM_MAP.md
   generation, MODULE fact diffs, harness worktrees. Reliability stays
   proportional to consumers: the outbox write exists from the first
@@ -78,8 +84,9 @@ you skipped once out of tiredness. Everything else keeps a human driver.
 | Agent | Input (all it gets) | Output | Must NOT |
 |---|---|---|---|
 | Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
-| Gherkin | `conventions.md`, approved `requirements.md`, `.ai/steps.md`, dependency cards | `<module>.feature` | add scope; skip an `[R-n]` or `[E-n]`; use steps outside the vocabulary |
-| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, the module folder | code, fixture builders, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, step library, `composer.json` or other modules |
+| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module>.feature` (Gherkin or EARS) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
+| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
+| Tester | `conventions.md`, approved requirements + `.feature`, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
 
 Audit and escalation are human work: you with `.ai/hardening/CHECKLIST.md`, in a Vibe Code session when interactive.
 
@@ -117,13 +124,13 @@ feature (cart, checkout, order confirmation, ...) follows it:
 
 ## Gherkin: derived, not designed
 
-One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways, `behat --dry-run`, and that every step comes from `.ai/steps.md`.
+One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is semantics, not ceremony: Gherkin or EARS bullets, whichever reads clearest; the file is a human-approved contract, never a parser target.
 
-Step definitions live once in `tests/Behat/Steps/`, written by hand and protected from the Coder. They speak in events, statuses, HTTP requests, stored values and external responses, so no LLM ever writes test code and no step can be bent to pass. A step the vocabulary lacks goes under `# New steps` at the end of the feature and waits for you; expect that rarely after the first few modules. Modules supply only fixture builders in `Tests/Fixtures/`.
+Execution belongs to the Tester role: a separate session derives the Pest suite from the approved spec, blind to the implementation, speaking in events, statuses, HTTP responses and stored state. The Tester may only add tests; weakening one is a stop-and-report. The Coder never opens test source: it works from failure reports (scenario id, expected vs observed, trimmed output). No agent grades its own work, no suite can be bent to fit the code, and the chain, not an agent, is the grader. Enforcement honesty: in a shared repo the blindness is prompt-enforced and audit-checked; the scripted mode's separate worktree is the upgrade if special-casing ever shows up.
 
 ## Gate B: the acceptance slice
 
-Green tests prove the module matches its spec; they cannot prove the spec matches your intent. Before the commit is pushed, run two or three golden scenarios against the delivered behavior: one authenticated request, one money path, one event consequence. Five minutes, your own hands (curl through the gateway or a watched Behat rerun). Surprises go back as fix-spec or fix-code decisions. No slice, no push.
+Green tests prove the module matches its spec; they cannot prove the spec matches your intent. Before the commit is pushed, run two or three golden scenarios against the delivered behavior: one authenticated request, one money path, one event consequence. Five minutes, your own hands (curl through the gateway or a watched suite rerun). Surprises go back as fix-spec or fix-code decisions. No slice, no push.
 
 ## Audit and escalation (manual)
 
@@ -214,16 +221,16 @@ Every LLM output gets verified by a script or by you.
 | Stage | Risk | Check |
 |---|---|---|
 | Requirements | Invented rules | Each rule cites `[I-n]` from `INSTRUCTIONS.md`; a script rejects missing or unknown citations. Each `[E-n]` cites an `[R-n]` and states its outcome. Gate A requires empty *Open questions*. |
-| Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways and the step vocabulary; `behat --dry-run`. You skim. |
+| Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways. You skim. |
 | External APIs | Invented endpoints/fields | `.ai/vendors/<system>.md` is the only API source; `Http::preventStrayRequests()`; sandbox run before delivery. |
-| Code | Non-existent classes or packages | PHPStan level 8, arch tests, Behat `--strict`; `composer.json` protected. |
-| Step definitions | Tests that can't fail | No LLM writes steps: a hand-written, protected library; `Http::fake()` only for external systems; Infection on the module. |
+| Code | Non-existent classes or packages | PHPStan level 8, arch tests; `composer.json` protected. |
+| Tests | Tests that can't fail | Tester derives the suite blind to the implementation, from the approved spec only; `Http::fake()` only for external systems; Infection on the module; the Coder never sees test source. |
 | `MODULE.md` | Card lies | Facts generated and diffed. |
 | Manual audit | False findings | Every finding quotes file + line + snippet, verified against the file before being recorded; drop anything you can't quote. |
 | Missed events | Silent event loss | Outbox row required in the same transaction; a script red-flags a state change that should have published but has no outbox row. |
-| Double application | Duplicate delivery | Every listener asserts the dedup check exists; the queue-driver Behat suite kills a consumer mid-handler and asserts redelivery with no double effect. |
+| Double application | Duplicate delivery | Every listener asserts the dedup check exists; the queue-driver suite kills a consumer mid-handler and asserts redelivery with no double effect. |
 
-Low temperature (0–0.2) for Requirements and Gherkin. "I don't know" is a valid answer; answer the questions instead of re-running the agent.
+Low temperature (0–0.2) for Requirements, Gherkin and Tester. "I don't know" is a valid answer; answer the questions instead of re-running the agent.
 
 ## Token budget
 
@@ -231,15 +238,15 @@ Ordered by how much they save.
 
 - **You think, agents transcribe.** Edge cases get settled in the requirements discussion; Gherkin and code follow mechanically, with fewer failed attempts. The discussion runs in a chat you already pay for, so it costs no API tokens at all.
 - **Draft, not transcript.** Each chat turn sends the current draft and your last answer, never the history.
-- **Gherkin is the test, and no LLM writes steps.** Behat runs the approved file against the protected step library.
-- **Cheapest check first.** The Coder loop runs `php -l`, Pint, PHPStan, Pest, Behat, Infection in that order and returns only the first failing check, trimmed to the failing item and the first stack trace.
+- **The spec is the contract; the Tester owns its execution.** The Tester derives the suite blind to the code; the Coder sees failure reports only; the chain is the grader.
+- **Cheapest check first.** The Coder loop runs `php -l`, Pint, PHPStan, Pest, Infection in that order and returns only the first failing check, trimmed to the failing item and the first stack trace.
 - **Boilerplate by generators.** `make:module` and the `make:module:*` commands, TypeScript types from `schema.json`; agents only fill in logic.
 - **Small Coder context.** The module folder, the dependency cards and schemas it needs, and nothing else up front; the session reads further files on demand.
 - **Stable prefix first.** Guardrail + conventions + template, then the task, so the provider cache stays warm. Keep one model per role so the cache stays warm.
 - **Batched whole-system review.** One manual audit per 3–4 modules instead of one review each; escalation at most once per module.
 - **Hard caps.** `max_tokens` per role, three attempts + one escalation session, a token budget per module (`ai.module_budget_tokens`) after which `ai:build` stops, and prepaid credit without auto top-up.
 - **Measure, when scripted.** `ai:deliver` sums the JSON usage of agent responses into `.ai/spend.csv` per module and role; until then the prepaid cap is the budget.
-- **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations, coverage, step vocabulary and budgets are scripts.
+- **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations, coverage and budgets are scripts.
 
 ## Models and harness
 
@@ -266,7 +273,8 @@ One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateform
 | Role | Model | Why |
 |---|---|---|
 | Requirements | `mistral-5-flash` | Low volume, hybrid reasoning; escalate to `mistral-large-4` for tangled domains |
-| Gherkin | `mistral-5-nano` | Mechanical derivation, cheapest per call; different family from the Coder |
+| Gherkin | `mistral-5-nano` | Mechanical derivation, cheapest per call |
+| Tester | `mistral-5-flash` | Suite derivation and gap probing; different family from the Coder |
 | Coder | `deepseek-v4.1-flash-1017` | Highest volume, cheapest, built for agentic coding, 1M context |
 | Coder escalation | `mistral-large-4` | The rare hard run: most capable agentic-coding model, wrong price for volume |
 
@@ -286,6 +294,7 @@ return [
     'roles' => [
         'requirements' => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
         'gherkin'      => ['model' => 'mistral-5-nano', 'max_tokens' => 3000, 'temperature' => 0.1],
+        'tester'       => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
         // coder model lives in the harness config (CLI mode); escalate to mistral-large-4
     ],
 ];
@@ -322,9 +331,9 @@ Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scr
 
 ## Getting started
 
-1. Skeleton by hand (`docs/Setup.md`): Laravel app, `make:module`, Behat, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, the steps-subset check, one CI workflow running the chain.
-2. Write the step library in `tests/Behat/Steps/` and its vocabulary in `.ai/steps.md`; review `.ai/conventions.md` and the role prompts (requirements, gherkin, coder; healer is theoretical).
-3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> build session -> Gate B slice -> commit.
+1. Skeleton by hand (`docs/Setup.md`): Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
+2. Review `.ai/conventions.md` and the role prompts (requirements, gherkin, tester, coder; healer is theoretical).
+3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> Tester chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
 5. Automate what repeated in steps 3-4: the chats become `ai:requirements` and `ai:gherkin`, the session spawn becomes `ai:build` (CLI harness), fact collection becomes `ai:deliver`. The full flow above is what this grows into.
 
@@ -339,4 +348,4 @@ Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scr
 - **Machinery costs before it pays.** Minimal mode is the default: every automation is earned by a repeated manual step or a skipped check; the audit stays manual until it demonstrably repeats itself.
 - **One provider.** Model availability is one vendor's catalog, and vendors retire models. Mitigated by model-per-role config lines and the audit's spend/model trend check.
 - **One deployment unit.** The pipeline assumes the single Laravel app; extracting a service invalidates some per-module conventions and needs a pipeline decision, not just a deploy change.
-- **Testable isn't everything.** UX quality, performance and search relevance sit outside Behat; Gate B is the only behavioral check, five minutes of it.
+- **Testable isn't everything.** UX quality, performance and search relevance sit outside the suite; Gate B is the only behavioral check, five minutes of it.
