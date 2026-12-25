@@ -17,8 +17,8 @@ feature file (`search`, later).
 ## Layout
 
 - FR-1: Grid and list view toggle. Grid suits visually driven products,
-  list suits spec-heavy categories; the storefront default per category
-  comes from the catalog. The active view is part of the URL.
+  list suits spec-heavy categories; the default view per category comes
+  from the catalog contract. The active view is part of the URL.
 - FR-2: Product cards are uniform across one list: same fields, same
   styling, same positions, so the list is scannable.
 - FR-3: Card shows: product image, group name, brand, the selected
@@ -42,6 +42,11 @@ feature file (`search`, later).
   variant's own Offer. Unselected axes keep their values selectable; a
   combination no variant exists for renders as unavailable instead of
   failing on selection.
+- FR-25: A group with every variant OutOfStock renders on the PLP with
+  an out-of-stock status, unbuyable, never hidden. The availability facet
+  (backend BR-20, BR-21) is the only stock-based control that removes
+  such groups from the list; the same pattern as PDP FR-3 and FR-14:
+  out of stock is visible and honest, not hidden.
 
 ## Filtering UI
 
@@ -95,8 +100,8 @@ feature file (`search`, later).
 ## Empty and error states
 
 - FR-17: A filter combination with zero results shows an empty state:
-    which filters produced no results (as chips), a clear-all control,
-    and category suggestions. Never a blank page.
+  the filters that produced no results (as chips), a clear-all control,
+  and category suggestions. Never a blank page.
 - FR-18: A failed PLP query shows a retry affordance and the last
   successfully rendered list state, not an error page discard.
 
@@ -107,8 +112,8 @@ feature file (`search`, later).
   attribute table with a "show differences only" toggle. Attribute
   values resolve variant-level overrides per the canonical schema: a
   variant's `additionalProperty` overrides the group value, and
-  the row surfaces the override instead of hiding it. Max selectable
-  groups: see Open questions.
+  the row surfaces the override instead of hiding it. Up to 5 groups
+  compare at once; a sixth selection is not accepted.
 
 ## Accessibility and performance
 
@@ -136,6 +141,4 @@ feature file (`search`, later).
 
 ## Open questions
 
-1. Comparison limit (3, 4 or 5 product groups)?
-2. Does the storefront need per-category default view from the catalog contract, or one global default?
-3. Are groups with all variants OutOfStock visible (unbuyable) or hidden by default?
+None.
