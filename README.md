@@ -115,16 +115,23 @@ reliable; exact slugs are not.
 ```text
 composable-commerce/
 ├── AGENTS.md                        # house rules, agents read this first
+├── LICENSE
 ├── docs/
 │   ├── Architecture.md              # services, events, data, testing
 │   └── Pipeline.md                  # agentic pipeline and rationale
 ├── .ai/
 │   ├── conventions.md              # hard rules for all agents
-│   ├── prompts/                     # one prompt per agent role
+│   ├── prompts/                     # requirements, gherkin, tester, coder; healer theoretical
+│   ├── steps.md                    # retired tombstone, delete when convenient
 │   ├── vendors/                     # external API facts, the only API source
 │   └── hardening/
 │       ├── CHECKLIST.md             # manual audit + escalation reference
 │       └── OPEN.md                  # unresolved advisory findings
+├── requirements/                   # feature requirements, drafts until Gate A
+│   ├── README.md                    # index, feature table, shared conventions
+│   ├── frontend/                    # one file per storefront feature (plp, pdp, cart, checkout)
+│   ├── backend/                     # one file per service-side feature (plp, pdp, cart, checkout)
+│   └── product-schema/              # shared contract: README.md + product-schema.json
 ├── docker-compose.yml               # planned: ephemeral dev database (postgres)
 ├── database/
 │   └── bootstrap.sql                # planned: per-service schemas and roles as code
