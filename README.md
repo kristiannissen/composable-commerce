@@ -33,8 +33,9 @@ CI, so contract drift is a failed build.
 
 Spec before code, verified twice: Gate A approves intent, Gate B accepts
 behavior. Agents are stateless LLM calls in narrow roles, driven through
-in-browser Work chats and cloud coding sessions (subscription-billed, no
-API key), scripted into Artisan commands only once a step repeats:
+in-browser Work chats and cloud coding sessions (subscription-billed;
+no API key exists in this project). Deterministic checks become
+Artisan scripts once a step repeats; LLM steps stay chats:
 
 ```text
 INSTRUCTIONS.md            human notes, business and technical, per module
@@ -101,7 +102,6 @@ composable-commerce/
 ├── apps/                            # planned (first build session)
 │   ├── api/                         # Laravel application
 │   │   ├── app/Console/Commands/    # make:module; ai:* when earned
-│   │   ├── config/ai.php            # roles, models, budgets
 │   │   ├── routes/api.php           # /api/health only
 │   │   └── modules/
 │   │       └── <Module>/
