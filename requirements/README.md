@@ -23,3 +23,5 @@ the same text unchanged.
 | PLP | [frontend/plp.md](frontend/plp.md) | [backend/plp.md](backend/plp.md) | draft |
 | PDP | [frontend/pdp.md](frontend/pdp.md) | [backend/pdp.md](backend/pdp.md) | draft |
 | Product schema | shared: [product-schema/](product-schema/README.md) | | draft |
+| Cart | [frontend/cart.md](frontend/cart.md) | [backend/cart.md](backend/cart.md) | approved |
+| Checkout | [frontend/checkout.md](frontend/checkout.md) | [backend/checkout.md](backend/checkout.md) | approved |
