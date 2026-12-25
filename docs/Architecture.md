@@ -46,6 +46,15 @@ One database instance, strictly partitioned:
   plain column, with validity implied by events.
 - Migrations live in the service and touch only its schema.
 
+Development database: ephemeral everywhere, reproducible from code. The
+engine is PostgreSQL, provisioned by docker-compose.yml plus
+database/bootstrap.sql (schemas and roles, infrastructure as code,
+never hand-created and never created by an agent). Sessions, CI and any
+local clone get an identical disposable database: migrations, seeders
+and fixture builders in git carry everything worth keeping, rows carry
+nothing. No staging instance and no hosted provider in the development
+phase; one is chosen only when something needs to run continuously.
+
 Reliability, decided once as infrastructure:
 
 - **Transactional outbox.** Every business event is written to the
