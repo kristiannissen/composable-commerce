@@ -127,7 +127,7 @@ feature (cart, checkout, order confirmation, ...) follows it:
 One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The file is written by humans, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
 
 Format guardrails, script-checkable: spec files are policed by the
-conventions.md word list, so "appropriate" or "as needed" is a failed
+conventions.md word list, so "appropriate", "as needed" or "should" is a failed
 check and ambiguity surfaces at your skim, not inside the build. Specs
 stay declarative: a spec file states facts and never carries
 instructions to an agent, which also makes it a dead end for prompt
@@ -227,7 +227,7 @@ Every LLM output gets verified by a script or by you.
 
 | Stage | Risk | Check |
 |---|---|---|
-| Requirements | Invented rules | Each rule cites `[I-n]` from `INSTRUCTIONS.md`; a script rejects missing or unknown citations. Each `[E-n]` cites an `[R-n]` and states its outcome. Gate A requires empty *Open questions*. |
+| Requirements | Invented rules | Each rule cites `[I-n]` from `INSTRUCTIONS.md`; one requirement per `[R-n]`; a script rejects missing or unknown citations, conjunctions in a rule, and modal verbs. Each `[E-n]` cites an `[R-n]` and states its outcome. Gate A requires empty *Open questions*. |
 | Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways and rejects the conventions.md vague-word list in spec files. You skim. |
 | External APIs | Invented endpoints/fields | `.ai/vendors/<system>.md` is the only API source; `Http::preventStrayRequests()`; sandbox run before delivery. |
 | Code | Non-existent classes or packages | PHPStan level 8, arch tests; `composer.json` protected. |
