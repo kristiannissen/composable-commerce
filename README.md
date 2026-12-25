@@ -40,7 +40,7 @@ API key), scripted into Artisan commands only once a step repeats:
 INSTRUCTIONS.md            human notes, business and technical, per module
   -> requirements chat     Vibe Work + .ai/prompts/requirements.md
   -> Gate A                human approval of requirements.md
-  -> gherkin chat          derived .feature (Gherkin/EARS; format is semantics)
+  -> gherkin chat          derived .feature (Gherkin; format-only, executed by nothing)
   -> tester chat           suite from the spec, blind to the code
   -> build session         coder agent (Vibe Code Web) to green:
                            lint, Pint, PHPStan, Pest, arch; coder sees failure
@@ -93,7 +93,7 @@ composable-commerce/
 │   │           ├── schema.json      # published event/query contracts
 │   │           ├── <Module>ServiceProvider.php
 │   │           ├── requirements.md  # approved by Gate A
-│   │           ├── <module>.feature # approved scenario spec (Gherkin/EARS)
+│   │           ├── <module>.feature # approved scenario spec (Gherkin, format-only)
 │   │           ├── Actions/ Events/ Listeners/ Models/ Migrations/
 │   │           ├── routes.php
 │   │           └── Tests/
