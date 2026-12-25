@@ -17,10 +17,10 @@ not restated here.
 
 Scope: the storefront PDP for one product group. Cart, checkout and
 account flows are separate feature files; the PDP only hands over to
-them. The storefront sells B2B: prices, MOQ and availability are
-per-account, so ordering is an authenticated-session capability, and a
-binding delivery promise belongs to the order lifecycle (after order
-placement), never to the PDP.
+them. The storefront sells B2B: list prices are public, net prices and
+MOQ are per-account, so ordering is an authenticated-session
+capability, and a binding delivery promise belongs to the order
+lifecycle (after order placement), never to the PDP.
 
 ## URL and variants
 
@@ -48,22 +48,25 @@ placement), never to the PDP.
 - FR-6: The main image zooms (hover or click); thumbnails and zoom are
   keyboard operable.
 
-## Price and cost transparency
+## Prices
 
-- FR-7: The price shown is the selected variant's Offer with its ISO
-  4217 currency (canonical schema: per-variant Offer only). Before a
-  full selection, the page shows a "from" price: the facing variant's
-  price per the backend rule (backend/plp.md BR-11), labeled as "from".
-- FR-8: Prices render only for an authenticated merchant session.
-  Anonymous visitors never see prices in any served HTML
-  (Architecture.md: net prices never render for anonymous visitors).
-  Anonymous price presentation follows the PLP decision
-  (frontend/plp.md Open question 1).
-- FR-9: The VAT treatment of every shown price is stated next to it
-  (net plus VAT rate note, per the viewer's price context), so the
-  cost breakdown is never first revealed at checkout. Baymard: extra
-  costs are the top abandonment driver, so cost transparency belongs
-  before the buy decision, not at payment.
+- FR-7: The price shown is the selected variant's Offer price (the
+  list price, canonical schema: per-variant Offer only) with its ISO
+  4217 currency. Before a full selection, the page shows a "from"
+  price: the facing variant's list price per the backend rule
+  (backend/plp.md BR-11), labeled as "from".
+- FR-8: Anonymous visitors see list prices. Authenticated merchant
+  sessions see the list price, the account's discount percentage and
+  the resulting net price (list minus the account discount, backend
+  BR-8), rendered together so the saving is verifiable. Per-account
+  net prices never render for anonymous visitors (Architecture.md).
+  PLP alignment: anonymous list-price presentation must match the PLP
+  decision (frontend/plp.md Open question 1).
+- FR-9: The VAT treatment of every shown price (list and net) is stated
+  next to it (net plus VAT rate note, or gross, per the viewer's price
+  context), so the cost breakdown is never first revealed at checkout.
+  Baymard: extra costs are the top abandonment driver, so cost
+  transparency belongs before the buy decision, not at payment.
 - FR-10: The buy box links the total-cost picture early: price with VAT
   treatment and a shipping-cost basis or freight-terms entry point
   render above the fold, not only at checkout.
@@ -89,13 +92,13 @@ placement), never to the PDP.
   navigational redirect to the cart page.
 - FR-14: An out-of-stock selected variant renders an honest unbuyable
   state: no add-to-cart, no fabricated urgency. Low-stock messaging
-  renders only from real data (backend BR-8); scarcity without data
+  renders only from real data (backend BR-9); scarcity without data
   behind it is a defect.
 - FR-15: The buy box (quantity, add-to-cart) renders only for an
   authenticated merchant session. Anonymous visitors see an
   authenticate CTA in its place; anonymous add-to-cart is not a
-  feature. Prices, MOQ and availability are per-account, so an
-  anonymous order line would carry no meaningful data.
+  feature. Net prices and MOQ are per-account, so an anonymous order
+  line would carry no meaningful data.
 
 ## EU B2C disclosures (full display is PDP scope)
 
@@ -111,8 +114,9 @@ placement), never to the PDP.
 
 ## Crawlability and performance
 
-- FR-18: Anonymous PDPs are static-first, server-rendered; merchant
-  sessions with prices render per request, per Architecture.md. Prices
+- FR-18: Anonymous PDPs (list prices only) are static-first,
+  server-rendered; merchant sessions with per-account net prices
+  render per request, per Architecture.md. Per-account net prices
   never appear in statically cached HTML.
 - FR-19: The PDP embeds schema.org structured data generated from the
   canonical format: the group as one product with per-variant offers and

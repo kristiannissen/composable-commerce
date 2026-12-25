@@ -8,12 +8,12 @@ and interaction. The data model is the canonical product format
 ([product-schema/](../product-schema/README.md)): `ProductGroup` with
 `hasVariant` products, per-variant `Offer`, variant-level attribute
 overrides. Viewer-context and access-control semantics are the same as
-[backend/plp.md](plp.md) BR-2, BR-3 and BR-19; stated here only where
-the PDP contract adds to them. The storefront sells B2B: the PDP
-contract carries availability only, no delivery estimates, lead times
-or dispatch cutoffs; a binding delivery promise belongs to the order
-lifecycle (SalesOrder/Notification scope), after any negotiation,
-pricing and manual handling.
+[backend/plp.md](plp.md) BR-2, BR-3 and BR-19, with this contract's
+addition: anonymous contexts receive list prices (BR-2, BR-8). The
+storefront sells B2B: the PDP contract carries availability only, no
+delivery estimates, lead times or dispatch cutoffs; a binding delivery
+promise belongs to the order lifecycle (SalesOrder/Notification scope),
+after any negotiation, pricing and manual handling.
 
 ## Query contract (Catalog schema.json)
 
@@ -22,11 +22,14 @@ pricing and manual handling.
   the full canonical product document (group fields, all variants with
   `variesBy` axis values, SKU, per-variant Offer, availability and
   `additionalProperty` overrides) and pack-size/MOQ display values per
-  variant.
+  variant. The Offer price is the list price (public); no other price
+  is stored on the product.
 - BR-2: Reachable only through the gateway with signed requests
   (X-Signature HMAC, conventions.md); no public unsigned route. Same
-  viewer-context scoping as the PLP: merchant-account price context,
-  one currency per response, no prices for anonymous contexts.
+  viewer-context scoping as the PLP: merchant-account context, one
+  currency per response. Anonymous contexts receive list prices only,
+  never per-account data; authenticated merchant contexts additionally
+  receive the account's discount percentage and net price (BR-8).
 - BR-3: A variant-ref query returns the same group document with that
   variant marked as the selected facing; the group is always returned
   whole, never an isolated variant payload.
@@ -56,28 +59,42 @@ pricing and manual handling.
   event name and payload shape are defined at Gate A; this adds a
   published event to Checkout's contract, and Architecture.md's
   service table must reflect it at Gate A.
-- BR-8: The contract cannot express urgency the data does not
+- BR-8: Per-account discount: the list price is the public per-variant
+  Offer price in the canonical format. The per-account discount
+  percentage is owned by the Merchant service (Architecture.md:
+  merchant discounts) and arrives as a business event projected into a
+  local Catalog read model, same pattern as BR-7 (outbox,
+  processed_events, no HTTP dependency). For authenticated merchant
+  contexts the PDP query returns, per variant: list price, the
+  account's discount percentage, and the net price (list minus the
+  account discount), with the net price always derived, never stored
+  on the product. Anonymous contexts receive list prices only; no
+  per-account price or discount ever leaves an authenticated,
+  merchant-scoped response. This adds a published event to Merchant's
+  contract; Architecture.md's service table must reflect it at Gate A.
+- BR-9: The contract cannot express urgency the data does not
   support: stock statuses and any scarcity messaging derive only from
   real offer and state data. Fabricated low-stock counters are
   unrepresentable, not merely discouraged.
 
 ## Consistency and updates
 
-- BR-9: PDP data reflects the catalog primary store, kept current
+- BR-10: PDP data reflects the catalog primary store, kept current
   through `ProductUpdated` via the transactional outbox. Redelivered
   events are no-ops (processed_events); updates are idempotent.
   Freshness is next-request: a PDP query always reflects the last
   processed event, no configured staleness window. B2B buyers refresh
   quoted data at repurchase intervals; sub-second consistency would be
   consumer-retail thinking.
-- BR-10: Anonymous PDP responses contain no prices and no per-account
-  data, and may be cached and statically rendered; authenticated
+- BR-11: Anonymous PDP responses contain list prices only (public
+  data) and may be cached and statically rendered; authenticated
   merchant responses are per-request and never served cross-merchant
-  from cache (same rule as backend/plp.md BR-18).
+  from cache (same rule as backend/plp.md BR-18). A cached anonymous
+  response never contains a discount or net price.
 
 ## Non-functional
 
-- BR-11: PDP query p95 under 200 ms at normal load. At 5x load the PDP
+- BR-12: PDP query p95 under 200 ms at normal load. At 5x load the PDP
   degrades by larger latency, never by wrong results.
 
 ## Out of scope
