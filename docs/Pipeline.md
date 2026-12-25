@@ -8,25 +8,26 @@ One engineer, two blocking gates per module: Gate A approves intent, Gate B acce
 
 ```text
 modules/<Module>/INSTRUCTIONS.md                         <- you
-  -> php artisan ai:requirements <Module> --chat    you + Requirements agent -> requirements.md
+  -> Requirements chat (Vibe Work)               you + Requirements agent -> requirements.md
   -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
-  -> php artisan ai:gherkin <Module>                Gherkin agent appends ## Scenarios to requirements.md; scripts check it
+  -> Gherkin chat                                appends ## Scenarios to requirements.md; scripts check it
   -> php artisan ai:approve <Module> gherkin        skim the appended @E section
   -> Tester chat                                 Pest suite derived from the approved spec,
                                                     blind to the build session
-  -> php artisan ai:build <Module>                  Coder (Vibe Code Web) until lint, PHPStan, Pest, arch, Infection pass against the Tester's failure reports;
+  -> Build session (Vibe Code Web)               Coder until lint, PHPStan, Pest, arch, Infection pass against the Tester's failure reports;
                                                    every new event has an outbox write, every listener a dedup check.
                                                    A module touching the event bus runs the queue-driver suite once.
                                                    Attempts sharing a diagnosis count once; a third run needs a
                                                    new diagnosis, else escalation. Max per module: three Coder
                                                    runs + one escalation session.
-  -> php artisan ai:deliver <Module>                card facts checked, SYSTEM_MAP.md regenerated, spend logged; prepares the commit
+  -> php artisan ai:deliver <Module>                card facts checked, SYSTEM_MAP.md regenerated; prepares the commit
   Gate B (you): acceptance slice                     two or three golden scenarios against the delivered
                                                    behavior; push only on your ok
 Periodic (every 3-4 delivered modules):
   -> manual audit (you)                             whole diff since the last audit, worked through
                                                    .ai/hardening/CHECKLIST.md
-  -> php artisan ai:build <Module> --findings=<report>   fix rounds for blocking findings
+  -> fix sessions (Vibe Code Web, findings report
+   pasted in)                       fix rounds for blocking findings
 ```
 
 Approval is a commit of the artefact. A command refuses to run if the previous artefact changed after approval. `ai:deliver` refuses to run while anything is red or the card doesn't match the code. Audits never block delivery.
@@ -53,16 +54,19 @@ same:
 - Automated from day one (the whole protection layer at this scale): pest
   arch tests on module folders, a scenario-coverage check ([R-n] and
   @E-n both ways), one CI workflow running the chain.
-- Deferred until earned: ai:* commands, spend.csv, SYSTEM_MAP.md
-  generation, MODULE fact diffs, harness worktrees. Reliability stays
+- Deferred until earned: MODULE fact diffs and SYSTEM_MAP.md generation
+  (`ai:deliver`, a deterministic script). Out of scope, not deferred:
+  pay-per-token ai:* command wrappers, spend.csv, harness worktrees —
+  development runs on the subscription alone. Reliability stays
   proportional to consumers: the outbox write exists from the first
   event; idempotency listeners and the replay/kill test arrive with the
   first consumer.
 - In-browser and subscription-billed, end to end: Work chats for
   Requirements and Gherkin, Vibe Code Web sessions for building. No API
-  key, no local installs, no pay-per-token spend. The Mistral API key
-  belongs to scripted mode only and is created together with the first
-  ai:* command that earns automation.
+  key, no local installs, no pay-per-token spend. No Mistral API key is
+  ever provisioned: development is the whole project, and every LLM
+  step runs on the subscription. Deterministic wrappers (ai:approve,
+  ai:deliver) exist without any key.
 
 Earn rule: automate the step you catch yourself repeating, or the check
 you skipped once out of tiredness. Everything else keeps a human driver.
@@ -143,7 +147,7 @@ Green tests prove the module matches its spec; they cannot prove the spec matche
 
 No Hardening agent: the codebase will be one to six modules deep for a long time, and the audit is worth a human's judgment precisely there. You are the whole-system reviewer.
 
-**Audit**, every 3–4 delivered modules: read the entire diff since the last audit and work through `.ai/hardening/CHECKLIST.md` (boundary leaks, event drift, outbox gaps, idempotency, missing error paths, security, cards overstating the code, `OPEN.md` regressions). Blocking findings become fix rounds (`ai:build <Module> --findings=<report>`); advisory findings go to `OPEN.md`. Evidence rule: a finding only counts when you can quote file + line + snippet; you are the quote-check.
+**Audit**, every 3–4 delivered modules: read the entire diff since the last audit and work through `.ai/hardening/CHECKLIST.md` (boundary leaks, event drift, outbox gaps, idempotency, missing error paths, security, cards overstating the code, `OPEN.md` regressions). Blocking findings become fix sessions (findings report pasted into a Vibe Code Web session); advisory findings go to `OPEN.md`. Evidence rule: a finding only counts when you can quote file + line + snippet; you are the quote-check.
 
 **Escalation**, when a module exhausts its three runs (or a check cannot pass without breaking a boundary): a Vibe Code session you drive. Input: failing scenario, trimmed output of all attempts, module diff. One verdict:
 
@@ -167,8 +171,7 @@ the earn rule applies. Nothing below is built.
 ```text
 trigger: failed "chain" run, or a cron watchdog
   1. Reproduce: rerun the chain, capture the first red, trimmed
-  2. Classify (one scripted API call, the healer prompt; this is the
-     path where the Mistral API key earns existence):
+  2. Classify (one narrow chat, the healer prompt):
      flake | env-drift | code-bug | contract
   3. flake -> rerun x3; still flaky: quarantine, line in OPEN.md, report
   4. env-drift -> patch the drifted artifact; chain + Infection >=
@@ -177,7 +180,7 @@ trigger: failed "chain" run, or a cron watchdog
      normal build flow (or Gate A) handles it
   6. green patch -> PR "heal: <class> (<check>)"; required chain runs
   7. merge per the ladder below
-  8. HEALS.md log: class, check, diff size, tokens; > K per week ->
+  8. HEALS.md log: class, check, diff size; > K per week ->
      healing switches itself off, human looks
 ```
 
@@ -237,9 +240,9 @@ Every LLM output gets verified by a script or by you.
 | Missed events | Silent event loss | Outbox row required in the same transaction; a script red-flags a state change that should have published but has no outbox row. |
 | Double application | Duplicate delivery | Every listener asserts the dedup check exists; the queue-driver suite kills a consumer mid-handler and asserts redelivery with no double effect. |
 
-Low temperature (0–0.2) for Requirements, Gherkin and Tester. "I don't know" is a valid answer; answer the questions instead of re-running the agent.
+Requirements, Gherkin and Tester run with picker defaults; the role prompts, not parameter tuning, make the outputs mechanical. "I don't know" is a valid answer; answer the questions instead of re-running the agent.
 
-## Token budget
+## Lessons
 
 Ordered by how much they save.
 
@@ -251,31 +254,18 @@ Ordered by how much they save.
 - **Small Coder context.** The module folder, the dependency cards and schemas it needs, and nothing else up front; the session reads further files on demand.
 - **Stable prefix first.** Guardrail + conventions + template, then the task, so the provider cache stays warm. Keep one model per role so the cache stays warm.
 - **Batched whole-system review.** One manual audit per 3–4 modules instead of one review each; escalation at most once per module.
-- **Hard caps.** `max_tokens` per role, three attempts + one escalation session, a token budget per module (`ai.module_budget_tokens`) after which `ai:build` stops, and prepaid credit without auto top-up.
-- **Measure, when scripted.** `ai:deliver` sums the JSON usage of agent responses into `.ai/spend.csv` per module and role; until then the prepaid cap is the budget.
-- **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations, coverage and budgets are scripts.
+- **Hard caps.** Three attempts + one escalation session per module; low-volume roles; the subscription plan is the ceiling — no key, no top-up, no runaway spend.
+- **Measure by module.** The audit counts modules delivered and rework rounds; there is no per-token meter on the subscription path, and none is needed.
+- **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations and coverage are scripts.
 
 ## Models and harness
 
 Default access is the browser: Work chats and Vibe Code Web sessions run
 on the Vibe subscription, nothing to install, no credentials to manage.
-Everything below describes the scripted path, the only place the API
-key, `config/ai.php` and the prepaid cap exist. They are created
-together, when the first ai:* command earns automation, never before.
-
-Moving off the browser, reference for the day the CLI or desktop app
-earns its place:
-
-- API key: create at console.mistral.ai (activate the platform, generate
-  a key: https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key),
-  `export MISTRAL_API_KEY=...`. Billing switches from the subscription
-  to pay-per-token: set the prepaid cap first, no auto top-up.
-- `config/ai.php` below becomes live: base_url + roles per the table.
-- Local coding: the Vibe CLI or the desktop app for Code
-  (https://docs.mistral.ai/getting-started/quickstarts/vibe-code/install-cli);
-  worktrees per run once spawns are scripted (Pi).
-
-One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateforme's catalog includes third-party families, so roles stay on different model families without a second vendor. Model IDs live only in `config/ai.php`: a retirement or price change is a one-line diff found by the audit, never an incident.
+Development is the whole project. Every role is a browser chat or a
+cloud coding session on the Vibe subscription: no API key, no
+`config/ai.php`, no pay-per-token spend, none planned. The table says
+which model to pick per role; roles stay on different model families.
 
 | Role | Model | Why |
 |---|---|---|
@@ -283,58 +273,15 @@ One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateform
 | Gherkin | `mistral-5-nano` | Mechanical derivation, cheapest per call |
 | Tester | `mistral-5-flash` | Suite derivation and gap probing; different family from the Coder |
 | Coder | `deepseek-v4.1-flash-1017` | Highest volume, cheapest, built for agentic coding, 1M context |
-| Coder escalation | `mistral-large-4` | The rare hard run: most capable agentic-coding model, wrong price for volume |
+| Coder escalation | `mistral-large-4` | The rare hard run: most capable agentic-coding model |
 
-Exact slugs are verified once, at the spike, via `GET /v1/models`; the
-5-series is preview-grade on the chat side, so pin GA models for
-Requirements if the API flags them preview. Gherkin tolerates preview
-models: its output is fully checked by scripts anyway. Model IDs live
-only in this config.
-
-`apps/api/config/ai.php`:
-
-```php
-return [
-    'base_url' => env('AI_BASE_URL', 'https://api.mistral.ai/v1'),
-    'api_key' => env('MISTRAL_API_KEY'),
-    'module_budget_tokens' => 400_000,   // ai:build stops when a module has spent this
-    'roles' => [
-        'requirements' => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
-        'gherkin'      => ['model' => 'mistral-5-nano', 'max_tokens' => 3000, 'temperature' => 0.1],
-        'tester'       => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
-        // coder model lives in the harness config (CLI mode); escalate to mistral-large-4
-    ],
-];
-```
-
-Text agents are one HTTP call:
-
-```php
-$role = config("ai.roles.{$name}");
-
-$text = Http::withToken(config('ai.api_key'))
-    ->baseUrl(config('ai.base_url'))
-    ->timeout(120)
-    ->post('/chat/completions', [
-        'model' => $role['model'],
-        'max_tokens' => $role['max_tokens'],
-        'temperature' => $role['temperature'],
-        'messages' => [
-            ['role' => 'system', 'content' => $conventions.$prompt],
-            ['role' => 'user', 'content' => $task],
-        ],
-    ])->throw()->json('choices.0.message.content');
-```
-
-In the browser, the Coder is a Vibe Code Web session driven by the same prompt. Scripted from a local machine, the same run can go through a CLI harness such as Pi, one git worktree per run:
-
-```php
-Process::path($worktree)->timeout(1800)->run([
-    'pi', '-p', $prompt, '--mode', 'json',   // provider/model flags per Pi docs
-])->throw();
-```
-
-Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scriptable JSON output that doubles as an audit log, path protection for the "must not" list. The contract is `process -> JSON -> worktree`, so any OpenAI-compatible harness can fill the slot. Browser sessions never install or invoke these tools; they are an option only for the scripted, local-machine path. Manual work (audit, escalation, and in minimal mode the Coder too) runs in Vibe Code sessions, which share the same account, outside the automated chain.
+Out of scope, reference only — never built, nothing in this repo
+depends on it: a pay-per-token scripted path (API key from
+console.mistral.ai, prepaid credit without auto top-up, a
+`config/ai.php` with roles/models/budgets, `ai:requirements` and
+`ai:gherkin` as API-call wrappers, `spend.csv` accounting) and a local
+CLI harness (Pi, one worktree per run). Any future scale-out starts
+from this paragraph, not from code.
 
 ## Getting started
 
@@ -342,7 +289,7 @@ Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scr
 2. Review `.ai/conventions.md` and the role prompts (requirements, gherkin, tester, coder; healer is theoretical).
 3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> Tester chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
-5. Automate what repeated in steps 3-4: the chats become `ai:requirements` and `ai:gherkin`, the session spawn becomes `ai:build` (CLI harness), fact collection becomes `ai:deliver`. The full flow above is what this grows into.
+5. Automate what repeated in steps 3-4, deterministic scripts only: the coverage check, MODULE fact diffs, `ai:deliver` fact collection. The chats stay chats; there is no pay-per-token path to grow into.
 
 ## Design rationale
 
