@@ -103,12 +103,12 @@ states the model family it runs on, one word, and a wrong family means
 the session was opened on the wrong model. Family-level checks are
 reliable; exact slugs are not.
 
-| Role | Vehicle | Gets | Never sees |
-|---|---|---|---|
-| Requirements | Work chat | prompt, conventions, INSTRUCTIONS.md, SYSTEM_MAP.md, cards, draft | code |
-| Gherkin | Work chat | prompt, conventions, approved requirements.md, cards | code |
-| Tester | coding session | prompt, conventions, requirements.md (rules + scenarios), dependency schemas, vendors files | the implementation |
-| Coder | coding session | AGENTS.md, coder.md, requirements.md, cards, vendors, failure reports, module folder | test source |
+| Role | Vehicle | Model (picked in the picker) | Gets | Never sees |
+|---|---|---|---|---|
+| Requirements | Work chat | mistral-5-flash (escalate mistral-large-4) | prompt, conventions, INSTRUCTIONS.md, SYSTEM_MAP.md, cards, draft | code |
+| Gherkin | Work chat | mistral-5-nano | prompt, conventions, approved requirements.md, cards | code |
+| Tester | coding session | mistral-5-flash | prompt, conventions, requirements.md (rules + scenarios), dependency schemas, vendors files | the implementation |
+| Coder | coding session | deepseek-v4.1-flash-1017 (escalation mistral-large-4) | AGENTS.md, coder.md, requirements.md, cards, vendors, failure reports, module folder | test source |
 
 ## Folder structure
 
