@@ -39,8 +39,9 @@ same:
 
 - Requirements and Gherkin: a chat with .ai/prompts/<role>.md pasted in
   plus the inputs the prompt names. Same output, no PHP around it.
-- Coder: a Vibe Code session with AGENTS.md and .ai/prompts/coder.md as
-  instructions. Pi arrives when the run becomes scripted.
+- Coder: a Vibe Code Web session (browser, cloud sandbox) with AGENTS.md
+  and .ai/prompts/coder.md as instructions. Pi arrives when the run
+  becomes scripted.
 - You are the scripts: citation, coverage and vocabulary checks are your
   read of the draft. The gates and the slice never change.
 - Automated from day one (the whole protection layer at this scale): pest
@@ -51,6 +52,11 @@ same:
   proportional to consumers: the outbox write exists from the first
   event; idempotency listeners and the replay/kill test arrive with the
   first consumer.
+- In-browser and subscription-billed, end to end: Work chats for
+  Requirements and Gherkin, Vibe Code Web sessions for building. No API
+  key, no local installs, no pay-per-token spend. The Mistral API key
+  belongs to scripted mode only and is created together with the first
+  ai:* command that earns automation.
 
 Earn rule: automate the step you catch yourself repeating, or the check
 you skipped once out of tiredness. Everything else keeps a human driver.
@@ -170,6 +176,12 @@ Ordered by how much they save.
 - **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations, coverage, step vocabulary and budgets are scripts.
 
 ## Models and harness
+
+Default access is the browser: Work chats and Vibe Code Web sessions run
+on the Vibe subscription, nothing to install, no credentials to manage.
+Everything below describes the scripted path, the only place the API
+key, `config/ai.php` and the prepaid cap exist. They are created
+together, when the first ai:* command earns automation, never before.
 
 One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateforme's catalog includes third-party families, so roles stay on different model families without a second vendor. Model IDs live only in `config/ai.php`: a retirement or price change is a one-line diff found by the audit, never an incident.
 
