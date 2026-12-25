@@ -1,15 +1,27 @@
 # AGENTS.md
 
 House rules for any coding agent working in this repository. These apply
-regardless of the tool used (CLI, IDE, orchestration). Read this file and
-docs/Architecture.md before changing anything.
+regardless of the tool used (CLI, IDE, cloud session). This file is your
+entry point; read it before changing anything.
+
+## Your role
+
+You are the Coder. Your full instructions: .ai/prompts/coder.md. Hard
+rules that apply to every agent: .ai/conventions.md. The process you are
+part of, including the gates and the acceptance slice: docs/Pipeline.md
+(minimal mode). The system being built: docs/Architecture.md.
+
+In one line: an approved spec (.feature + requirements.md) is your work
+order; you make it green inside your module, prove the chain, and never
+push what you have not seen work.
 
 ## Project map
 
 Headless B2B commerce platform. Standalone services in apps/api/modules/,
 communicating only via events. Each module publishes its contracts in its
-own schema.json. Agent scaffolding lives in .ai/. Current rules for
-pipeline agents live in .ai/conventions.md.
+own schema.json. Agent scaffolding lives in .ai/. The pipeline runs in
+minimal mode: humans drive the roles; ai:* orchestration exists only when
+a manual step has repeated.
 
 ## Hard boundaries
 
