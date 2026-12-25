@@ -40,9 +40,11 @@ API key), scripted into Artisan commands only once a step repeats:
 INSTRUCTIONS.md            human notes, business and technical, per module
   -> requirements chat     Vibe Work + .ai/prompts/requirements.md
   -> Gate A                human approval of requirements.md
-  -> gherkin chat          derived .feature; steps only from .ai/steps.md
+  -> gherkin chat          derived .feature (Gherkin/EARS; format is semantics)
+  -> tester chat           suite from the spec, blind to the code
   -> build session         coder agent (Vibe Code Web) to green:
-                           lint, Pint, PHPStan, Pest, arch, Behat
+                           lint, Pint, PHPStan, Pest, arch; coder sees failure
+                            reports only, never test source
   -> Gate B                human acceptance slice; push only on ok
                            (diagnosis-based attempts, max 3 runs + 1
                            escalation when stuck)
@@ -51,9 +53,9 @@ Periodic:
   -> manual audit          whole diff + .ai/hardening/CHECKLIST.md
 ```
 
-Spec agents never see code; the coder sees one module folder and contracts
-only; step definitions are hand-written and protected, no LLM writes test
-code; every LLM output is verified by a script or by a human. The same
+Spec agents never see code; the coder sees one module folder, contracts and failure reports only
+only; the Tester derives the suite from the approved
+spec, blind to the implementation, and never writes implementation code; every LLM output is verified by a script or by a human. The same
 failure twice earns a check: conventions grow only from repeated real
 failures. Scripts earn their place the same way: an ai:* command exists
 only after the manual step it wraps has repeated.
@@ -68,7 +70,6 @@ composable-commerce/
 │   └── Pipeline.md                  # agentic pipeline and rationale
 ├── .ai/
 │   ├── conventions.md              # hard rules for all agents
-│   ├── steps.md                    # step vocabulary
 │   ├── prompts/                     # one prompt per agent role
 │   ├── vendors/                     # external API facts, the only API source
 │   └── hardening/
@@ -77,10 +78,7 @@ composable-commerce/
 ├── docker-compose.yml               # planned: ephemeral dev database (postgres)
 ├── database/
 │   └── bootstrap.sql                # planned: per-service schemas and roles as code
-├── tests/                           # planned (first build session)
-│   └── Behat/
-│       ├── LaravelContext.php       # base context
-│       └── Steps/                   # hand-written step library (protected)
+├── tests/                           # planned: Tester-owned suite (protected)
 ├── .github/                        # planned (first build session)
 │   └── PULL_REQUEST_TEMPLATE.md     # proof form
 ├── apps/                            # planned (first build session)
@@ -95,10 +93,10 @@ composable-commerce/
 │   │           ├── schema.json      # published event/query contracts
 │   │           ├── <Module>ServiceProvider.php
 │   │           ├── requirements.md  # approved by Gate A
-│   │           ├── <module>.feature # approved Behat spec
+│   │           ├── <module>.feature # approved scenario spec (Gherkin/EARS)
 │   │           ├── Actions/ Events/ Listeners/ Models/ Migrations/
 │   │           ├── routes.php
-│   │           └── Tests/{Unit,Behat}/
+│   │           └── Tests/
 │   └── web/                         # headless storefront
 │       └── src/types/              # generated from schema.json in CI
 └── .githooks/                       # planned (first build session)
