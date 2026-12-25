@@ -183,6 +183,18 @@ Everything below describes the scripted path, the only place the API
 key, `config/ai.php` and the prepaid cap exist. They are created
 together, when the first ai:* command earns automation, never before.
 
+Moving off the browser, reference for the day the CLI or desktop app
+earns its place:
+
+- API key: create at console.mistral.ai (activate the platform, generate
+  a key: https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key),
+  `export MISTRAL_API_KEY=...`. Billing switches from the subscription
+  to pay-per-token: set the prepaid cap first, no auto top-up.
+- `config/ai.php` below becomes live: base_url + roles per the table.
+- Local coding: the Vibe CLI or the desktop app for Code
+  (https://docs.mistral.ai/getting-started/quickstarts/vibe-code/install-cli);
+  worktrees per run once spawns are scripted (Pi).
+
 One provider: Mistral, via `api.mistral.ai/v1` (OpenAI-compatible). La Plateforme's catalog includes third-party families, so roles stay on different model families without a second vendor. Model IDs live only in `config/ai.php`: a retirement or price change is a one-line diff found by the audit, never an incident.
 
 | Role | Model | Why |
