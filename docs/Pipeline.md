@@ -145,6 +145,52 @@ Automation trigger, revisited at the first audit that finds itself repeating the
 
 `.ai/hardening/OPEN.md` is the audit's only memory: unresolved advisory findings, capped at ~30 lines. Nothing else reads it.
 
+## Self-healing (theoretical mode, off by default)
+
+Documentation only until a heal-class failure has actually repeated,
+the earn rule applies. Nothing below is built.
+
+```text
+trigger: failed "chain" run, or a cron watchdog
+  1. Reproduce: rerun the chain, capture the first red, trimmed
+  2. Classify (one scripted API call, the healer prompt; this is the
+     path where the Mistral API key earns existence):
+     flake | env-drift | code-bug | contract
+  3. flake -> rerun x3; still flaky: quarantine, line in OPEN.md, report
+  4. env-drift -> patch the drifted artifact; chain + Infection >=
+     baseline; card facts regenerated
+  5. code-bug / contract -> never auto-patched; issue + report; the
+     normal build flow (or Gate A) handles it
+  6. green patch -> PR "heal: <class> (<check>)"; required chain runs
+  7. merge per the ladder below
+  8. HEALS.md log: class, check, diff size, tokens; > K per week ->
+     healing switches itself off, human looks
+```
+
+Autonomy ladder:
+
+- **L1:** healer opens the PR, chain green, you merge. Gate B shrinks to
+  reading a diff.
+- **L2 (the theoretical step):** the bot auto-merges, only when all of:
+  diff within the allowlist (lockfiles, config defaults, test
+  quarantine), ~50 lines max, Infection not worse, card facts match,
+  class is flake or env-drift. Anything else falls back to L1. Merged to
+  main is "launched" in this phase; a real launch step appears only if
+  a staging environment ever exists.
+- **L3 (auto-heal anything): rejected.** The stops list (pricing, VAT,
+  auth, events, contracts) is inherited verbatim by the healer; those
+  classes never auto-merge.
+
+What it bends, stated rather than hidden: L2 contradicts "you don't push
+what you haven't seen work", the human Gate B, and branch protection as
+law (the bot needs a bypass). The design answer is an explicit exception
+clause: the patch class gets scriptified acceptance (chain + scope +
+mutation checks stand in for your eyes); everything outside it keeps the
+human gates. Whether scripts can substitute human acceptance for that
+narrow class is itself an experiment arm. In a dev-only project with no
+users, nothing breaks on its own, which is exactly why this stays
+theoretical.
+
 ## Module cards
 
 `MODULE.md` is how the next module learns about this one. `ai:deliver` generates the facts and the Coder writes only *Purpose* and *Integration notes*:
