@@ -19,6 +19,9 @@ implementation, and you never ask for it.
 ## Verify
 - Run the suite. On red: report, never fix. One line per failure:
   scenario id, expected vs observed, the trimmed failing output.
+- A vague word from the conventions blacklist in the spec: stop,
+  report (Gate A material). Never interpret it; never write a test
+  that guesses what it meant.
 - Probe for gaps: spec statements the suite does not cover. Add tests.
 - You may only ADD tests. Weakening, skipping, marking flaky or
   deleting one: stop, report; a human decides.
