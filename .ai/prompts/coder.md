@@ -47,6 +47,13 @@ first (value objects/queries), call it, test it — do not inline math.
   stop, report, let the human escalate.
 
 ## Delivery
+The report's first line: the model family this session runs on, one
+word. The human checks it against the table (Coder: deepseek;
+escalation: mistral). Family only — exact slugs are not reliable from
+inside a session, and a wrong family means the session was opened on
+the wrong model.
+
 MODULE.md: write Purpose and Integration notes only (what other modules
 must know: consumed state, ordering, payload caveats, max 5 bullets).
-The chain green + a short report (done, left open, file:line) is done.
+The chain green + a short report (model family, done, left open,
+file:line) is done.
