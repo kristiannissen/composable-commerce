@@ -84,7 +84,7 @@ you skipped once out of tiredness. Everything else keeps a human driver.
 | Agent | Input (all it gets) | Output | Must NOT |
 |---|---|---|---|
 | Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
-| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module>.feature` (Gherkin or EARS) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
+| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `<module>.feature` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
 | Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
 | Tester | `conventions.md`, approved requirements + `.feature`, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
 
@@ -124,7 +124,7 @@ feature (cart, checkout, order confirmation, ...) follows it:
 
 ## Gherkin: derived, not designed
 
-One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is semantics, not ceremony: Gherkin or EARS bullets, whichever reads clearest; the file is a human-approved contract, never a parser target.
+One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The file is written by humans, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
 
 Execution belongs to the Tester role: a separate session derives the Pest suite from the approved spec, blind to the implementation, speaking in events, statuses, HTTP responses and stored state. The Tester may only add tests; weakening one is a stop-and-report. The Coder never opens test source: it works from failure reports (scenario id, expected vs observed, trimmed output). No agent grades its own work, no suite can be bent to fit the code, and the chain, not an agent, is the grader. Enforcement honesty: in a shared repo the blindness is prompt-enforced and audit-checked; the scripted mode's separate worktree is the upgrade if special-casing ever shows up.
 
