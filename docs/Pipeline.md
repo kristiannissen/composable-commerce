@@ -232,7 +232,7 @@ Pi supplies the tool loop (read, edit, run, iterate), a minimal system prompt, s
 
 ## Getting started
 
-1. Skeleton by hand (`docs/Setup.md`): Laravel app, `make:module`, Behat, `.githooks`, DB roles and schema grants for the first module, pest arch tests, the steps-subset check, one CI workflow running the chain.
+1. Skeleton by hand (`docs/Setup.md`): Laravel app, `make:module`, Behat, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, the steps-subset check, one CI workflow running the chain.
 2. Write the step library in `tests/Behat/Steps/` and its vocabulary in `.ai/steps.md`; review `.ai/conventions.md` and the three prompts.
 3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
