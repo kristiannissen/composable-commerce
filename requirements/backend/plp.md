@@ -28,8 +28,11 @@ feature and reuses this contract shape with an added query parameter.
   requests (X-Signature HMAC, conventions.md). No public unsigned route.
 - BR-3: Viewer context is resolved from the signed session. Responses are
   scoped to the merchant account: products published to that account's
-  catalog and prices from its price context. Anonymous context receives
-  no net prices at all, per Architecture.md.
+  catalog and prices from its price context. Anonymous contexts receive
+  list prices only (public per-variant Offer prices), never per-account
+  prices. Authenticated merchant contexts additionally receive the
+  account's discount percentage and net price; the discount semantics
+  are owned by the PDP contract ([backend/pdp.md](pdp.md) BR-8).
 - BR-19: Viewer context includes market/currency. Prices and the price
   facet are computed for exactly one currency per response, from the
   canonical format's per-variant offers for that market; a response never
@@ -53,8 +56,7 @@ feature and reuses this contract shape with an added query parameter.
   desc, name, newest. The price sort key per listing item is the facing
   price defined in BR-11, in the viewer's price context (BR-3), so card
   price and sort order can never disagree. For anonymous sessions the
-  sort key is the anonymous price presentation, see Frontend Open
-  questions.
+  price sort key is the list price (BR-3).
 - BR-9: Batching uses cursors, default and maximum batch size defined in
   the contract. Cursor reads within a short window are consistent; a
   stale cursor degrades to the nearest valid position, never an error.
@@ -122,8 +124,7 @@ feature and reuses this contract shape with an added query parameter.
 
 ## Open questions
 
-1. Anonymous price presentation for the contract (none, list price, or sentinelled), decides BR-3/BR-8 and Frontend FR-12 wording.
-2. Facing rule (BR-11): lowest-priced in-stock variant, or a merchandiser-selected facing variant per group?
-3. Cursor window length for BR-9 (seconds of consistency before degrade).
-4. Reindex trigger on facet definition change: event-driven or scheduled?
-5. Visibility default for all-variants-OutOfStock groups (with Frontend Open question 4).
+1. Facing rule (BR-11): lowest-priced in-stock variant, or a merchandiser-selected facing variant per group?
+2. Cursor window length for BR-9 (seconds of consistency before degrade).
+3. Reindex trigger on facet definition change: event-driven or scheduled?
+4. Visibility default for all-variants-OutOfStock groups (with Frontend Open question 3).

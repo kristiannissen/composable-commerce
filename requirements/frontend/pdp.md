@@ -60,8 +60,8 @@ lifecycle (after order placement), never to the PDP.
   the resulting net price (list minus the account discount, backend
   BR-8), rendered together so the saving is verifiable. Per-account
   net prices never render for anonymous visitors (Architecture.md).
-  PLP alignment: anonymous list-price presentation must match the PLP
-  decision (frontend/plp.md Open question 1).
+  PLP alignment: anonymous price presentation is the same list-price
+  rule on PLP cards (frontend/plp.md FR-12).
 - FR-9: The VAT treatment of every shown price (list and net) is stated
   next to it (net plus VAT rate note, or gross, per the viewer's price
   context), so the cost breakdown is never first revealed at checkout.

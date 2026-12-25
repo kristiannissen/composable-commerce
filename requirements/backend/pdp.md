@@ -8,8 +8,8 @@ and interaction. The data model is the canonical product format
 ([product-schema/](../product-schema/README.md)): `ProductGroup` with
 `hasVariant` products, per-variant `Offer`, variant-level attribute
 overrides. Viewer-context and access-control semantics are the same as
-[backend/plp.md](plp.md) BR-2, BR-3 and BR-19, with this contract's
-addition: anonymous contexts receive list prices (BR-2, BR-8). The
+[backend/plp.md](plp.md) BR-2, BR-3 and BR-19; anonymous contexts
+receive list prices (BR-2, BR-8), same rule as the PLP. The
 storefront sells B2B: the PDP contract carries availability only, no
 delivery estimates, lead times or dispatch cutoffs; a binding delivery
 promise belongs to the order lifecycle (SalesOrder/Notification scope),

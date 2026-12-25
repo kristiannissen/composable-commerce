@@ -61,10 +61,12 @@ feature file (`search`, later).
 
 ## Prices
 
-- FR-12: Net prices render only for an authenticated merchant session.
-  Anonymous visitors never see net prices (Architecture.md: net prices
-  never render for anonymous visitors). Default anonymous presentation is
-  "log in for prices"; see Open questions.
+- FR-12: Anonymous visitors see list prices (the public per-variant
+  Offer price) on cards. Authenticated merchant sessions see the
+  account's discount percentage and the resulting net price rendered
+  with the list price, same presentation as the PDP
+  ([pdp.md](pdp.md) FR-8). Per-account net prices never render for
+  anonymous visitors (Architecture.md).
 - FR-23: Prices render with their ISO 4217 currency (per-variant Offer
   in the canonical schema). Before a variant is selected, the card shows
   a "from" price: the facing variant's price per the backend rule
@@ -134,7 +136,6 @@ feature file (`search`, later).
 
 ## Open questions
 
-1. Anonymous price presentation: "log in for prices" chip, list price, or hidden price column?
-2. Comparison limit (3, 4 or 5 product groups)?
-3. Does the storefront need per-category default view from the catalog contract, or one global default?
-4. Are groups with all variants OutOfStock visible (unbuyable) or hidden by default?
+1. Comparison limit (3, 4 or 5 product groups)?
+2. Does the storefront need per-category default view from the catalog contract, or one global default?
+3. Are groups with all variants OutOfStock visible (unbuyable) or hidden by default?
