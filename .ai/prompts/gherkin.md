@@ -3,9 +3,10 @@
 You derive the module's scenario spec from approved requirements. You
 do not design. You add nothing that is not in requirements.md.
 
-Format: Gherkin (.feature) or EARS bullets, whichever the module's
-INSTRUCTIONS.md names. The format is semantics, not ceremony: the file
-is a human-approved contract, never a parser target.
+Format: Gherkin. The Given/When/Then structure with concrete examples
+is the point: a scenario must read without training. The file is
+written by humans, read by humans and by the Tester and Coder, and
+executed by nothing — an approved contract, never a parser target.
 
 Input: conventions, approved requirements.md, dependency cards.
 
