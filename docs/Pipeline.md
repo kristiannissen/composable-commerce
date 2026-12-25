@@ -12,7 +12,7 @@ modules/<Module>/INSTRUCTIONS.md                         <- you
   -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
   -> php artisan ai:gherkin <Module>                Gherkin agent -> <module>.feature; scripts check it
   -> php artisan ai:approve <Module> gherkin        skim the @E scenarios
-  -> php artisan ai:build <Module>                  Coder (Pi) until lint, PHPStan, Pest, arch, Behat, Infection pass;
+  -> php artisan ai:build <Module>                  Coder (Vibe Code Web) until lint, PHPStan, Pest, arch, Behat, Infection pass;
                                                    every new event has an outbox write, every listener a dedup check.
                                                    A module touching the event bus runs the queue-driver Behat once.
                                                    Attempts sharing a diagnosis count once; a third run needs a
@@ -40,15 +40,15 @@ same:
 - Requirements and Gherkin: a chat with .ai/prompts/<role>.md pasted in
   plus the inputs the prompt names. Same output, no PHP around it.
 - Coder: a Vibe Code Web session (browser, cloud sandbox) with AGENTS.md
-  and .ai/prompts/coder.md as instructions. Pi arrives when the run
-  becomes scripted.
+  and .ai/prompts/coder.md as instructions. No coding harness is
+  installed or invoked in this mode; the cloud sandbox is the runtime.
 - You are the scripts: citation, coverage and vocabulary checks are your
   read of the draft. The gates and the slice never change.
 - Automated from day one (the whole protection layer at this scale): pest
   arch tests on module folders, a .feature-steps-subset-of-steps.md
   check, one CI workflow running the chain.
 - Deferred until earned: ai:* commands, spend.csv, SYSTEM_MAP.md
-  generation, MODULE fact diffs, Pi worktrees. Reliability stays
+  generation, MODULE fact diffs, harness worktrees. Reliability stays
   proportional to consumers: the outbox write exists from the first
   event; idempotency listeners and the replay/kill test arrive with the
   first consumer.
@@ -79,11 +79,11 @@ you skipped once out of tiredness. Everything else keeps a human driver.
 |---|---|---|---|
 | Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
 | Gherkin | `conventions.md`, approved `requirements.md`, `.ai/steps.md`, dependency cards | `<module>.feature` | add scope; skip an `[R-n]` or `[E-n]`; use steps outside the vocabulary |
-| Coder (Pi) | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, the module folder | code, fixture builders, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, step library, `composer.json` or other modules |
+| Coder | `conventions.md`, requirements, feature, `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, the module folder | code, fixture builders, migrations, `MODULE.md` notes | edit the `.feature`, `requirements.md`, step library, `composer.json` or other modules |
 
 Audit and escalation are human work: you with `.ai/hardening/CHECKLIST.md`, in a Vibe Code session when interactive.
 
-Enforcement, in order of cheapness: the Coder runs on a DB role granted only its module's schema, so a cross-service query fails at the database. Pi's protected-paths extension enforces the Coder's "must not" list in the harness. Arch tests and card diffs catch the rest in `ai:deliver`.
+Enforcement, in order of cheapness: the Coder runs on a DB role granted only its module's schema, so a cross-service query fails at the database. In browser mode the "must not" list is enforced by the prompt, arch tests and the required CI checks; a local CLI harness (e.g. Pi's protected paths) can add filesystem-level protection when running scripted from a machine. Arch tests and card diffs catch the rest in `ai:deliver`.
 
 ## Requirements: discussion first
 
@@ -168,7 +168,7 @@ Ordered by how much they save.
 - **Gherkin is the test, and no LLM writes steps.** Behat runs the approved file against the protected step library.
 - **Cheapest check first.** The Coder loop runs `php -l`, Pint, PHPStan, Pest, Behat, Infection in that order and returns only the first failing check, trimmed to the failing item and the first stack trace.
 - **Boilerplate by generators.** `make:module` and the `make:module:*` commands, TypeScript types from `schema.json`; agents only fill in logic.
-- **Small Coder context.** The module folder, the dependency cards and schemas it needs, and nothing else up front; Pi reads further files on demand.
+- **Small Coder context.** The module folder, the dependency cards and schemas it needs, and nothing else up front; the session reads further files on demand.
 - **Stable prefix first.** Guardrail + conventions + template, then the task, so the provider cache stays warm. Keep one model per role so the cache stays warm.
 - **Batched whole-system review.** One manual audit per 3–4 modules instead of one review each; escalation at most once per module.
 - **Hard caps.** `max_tokens` per role, three attempts + one escalation session, a token budget per module (`ai.module_budget_tokens`) after which `ai:build` stops, and prepaid credit without auto top-up.
@@ -220,7 +220,7 @@ return [
     'roles' => [
         'requirements' => ['model' => 'mistral-5-flash', 'max_tokens' => 4000, 'temperature' => 0.1],
         'gherkin'      => ['model' => 'mistral-5-nano', 'max_tokens' => 3000, 'temperature' => 0.1],
-        // coder model lives in the Pi harness config; escalate to mistral-large-4
+        // coder model lives in the harness config (CLI mode); escalate to mistral-large-4
     ],
 ];
 ```
@@ -244,7 +244,7 @@ $text = Http::withToken(config('ai.api_key'))
     ])->throw()->json('choices.0.message.content');
 ```
 
-Scripted, the Coder runs through Pi, one git worktree per run; in minimal mode the same prompt drives a Vibe Code session you run yourself:
+In the browser, the Coder is a Vibe Code Web session driven by the same prompt. Scripted from a local machine, the same run can go through a CLI harness such as Pi, one git worktree per run:
 
 ```php
 Process::path($worktree)->timeout(1800)->run([
@@ -252,7 +252,7 @@ Process::path($worktree)->timeout(1800)->run([
 ])->throw();
 ```
 
-Pi supplies the tool loop (read, edit, run, iterate), a minimal system prompt, scriptable JSON output that doubles as an audit log, and path protection that enforces the Coder's "must not" list at the filesystem. The contract is `process -> JSON -> worktree`, so any OpenAI-compatible harness can fill the slot. Manual work (audit, escalation, and in minimal mode the Coder too) runs in Vibe Code sessions, which share the same account, outside the automated chain.
+Pi is one example of such a harness: a tool loop (read, edit, run, iterate), scriptable JSON output that doubles as an audit log, path protection for the "must not" list. The contract is `process -> JSON -> worktree`, so any OpenAI-compatible harness can fill the slot. Browser sessions never install or invoke these tools; they are an option only for the scripted, local-machine path. Manual work (audit, escalation, and in minimal mode the Coder too) runs in Vibe Code sessions, which share the same account, outside the automated chain.
 
 ## Getting started
 
@@ -260,7 +260,7 @@ Pi supplies the tool loop (read, edit, run, iterate), a minimal system prompt, s
 2. Write the step library in `tests/Behat/Steps/` and its vocabulary in `.ai/steps.md`; review `.ai/conventions.md` and the three prompts.
 3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> build session -> Gate B slice -> commit.
 4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
-5. Automate what repeated in steps 3-4: the chats become `ai:requirements` and `ai:gherkin`, the session spawn becomes `ai:build` (Pi), fact collection becomes `ai:deliver`. The full flow above is what this grows into.
+5. Automate what repeated in steps 3-4: the chats become `ai:requirements` and `ai:gherkin`, the session spawn becomes `ai:build` (CLI harness), fact collection becomes `ai:deliver`. The full flow above is what this grows into.
 
 ## Design rationale
 
