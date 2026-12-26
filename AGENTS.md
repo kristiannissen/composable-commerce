@@ -5,22 +5,24 @@ the session is local, browser-based, or in a cloud sandbox.
 
 ## Current phase
 
-The repository is building a requirements and delivery skeleton. No
-implementation seat is active in this phase.
+The repository is building a requirements and delivery skeleton. Four Skills
+define the target roles; no implementation seat is active in this phase.
 
 Read these canonical documents before acting:
 
+- `CONTEXT.md` — index of authoritative project context
 - `requirements/STANDARD.md` — requirements policy and approval rules
 - `requirements/TEMPLATE.md` — mandatory feature structure
 - `requirements/rules/ambiguity.yml` — starter machine-readable filters
 - `.ai/conventions.md` — shared agent enforcement rules
+- `.vibe/skills/` — requirements, implementation, verification, and operations
 - `docs/Pipeline.md` — target flow and deferred work
 - `docs/Architecture.md` — technical and data boundaries
 
-Existing `.ai/prompts/` files and feature specifications are retained
-unchanged for later migration or rewriting. They are not canonical
-instructions or approved baselines for new requirements. Do not edit prompts,
-create Skills, add hooks, or add workflows during this skeleton phase.
+Existing feature specifications are retained unchanged as legacy reference
+material, not approved baselines for new requirements. Use only the assigned
+Skill and mode in a fresh session. Do not edit your own Skill or policy files,
+add hooks, or add workflows during implementation or verification.
 
 ## Requirements work
 
@@ -45,7 +47,7 @@ create Skills, add hooks, or add workflows during this skeleton phase.
 
 - Work only inside the assignment and module given by the human. Never edit
   another module, its dependency manifest, or its published contract.
-- Human-owned policy, prompts, requirements, and generated fact sections are
+- Human-owned policy, Skills, requirements, and generated fact sections are
   changed only through an explicitly assigned, reviewed documentation task.
 - No cross-service imports, tables, columns, foreign keys, or queries. One
   database schema and role per service.

@@ -7,15 +7,18 @@ skeleton; no service has been delivered.
 
 ## Current phase
 
-This pass defines the requirements governance skeleton only:
+The repository contains the requirements governance skeleton and four role
+Skills:
 
 - `requirements/STANDARD.md` is the canonical requirements policy.
 - `requirements/TEMPLATE.md` is the blank feature template.
 - `requirements/rules/ambiguity.yml` contains the starter filtering rules.
-- Existing files under `.ai/prompts/` and the existing feature specifications
-  are retained unchanged for later migration or rewriting.
-- Skills, hooks, workflows, application code, and the filtering linter are
-  not changed or added in this phase.
+- `.vibe/skills/` contains requirements, implementation, verification, and
+  operations. Verification and operations use explicit modes in fresh sessions.
+- `.ai/` contains only shared conventions and external-system fact guidance;
+  superseded prompts and standalone audit material have been removed.
+- The linter, hooks, workflows, application code, and operational automation
+  remain deferred.
 
 Existing feature files are reference material, not approved baselines under
 the new standard. Implementation waits for requirements that have been
@@ -28,20 +31,21 @@ and **implementation**:
 
 | Path | Purpose |
 |---|---|
+| `CONTEXT.md` | Canonical index of authoritative project context and role guides. |
 | `requirements/` | Feature intent, boundaries, approval status, and traceability. Start with `STANDARD.md`, `TEMPLATE.md`, and `README.md`. |
 | `requirements/rules/` | Versioned, machine-readable rules shared by reviewers, Skills, and future CI checks. |
 | `docs/Pipeline.md` | The target SDD workflow, role boundaries, sandbox isolation, stops, and deferred automation. |
 | `docs/Architecture.md` | The sole detailed technical architecture reference: services, contracts, data, HTTP, storefront, and testing. |
+| `.vibe/skills/` | Four role guides: requirements, implementation, verification, and operations. |
 | `AGENTS.md` | Entry rules for any agent working in the repository. |
 | `.ai/conventions.md` | Shared enforcement rules covering architecture, requirements, verification, and honest reporting. |
-| `.ai/prompts/` | Existing role prompts, retained unchanged until their later Skills migration. |
 | `.ai/vendors/` | Authoritative facts about external APIs; agents must not invent missing facts. |
-| `.ai/hardening/` | Audit and escalation guidance. |
 | `apps/` and `tests/` | Planned application and independently owned verification assets. |
 | `.githooks/` and `.github/` | Planned convenience hooks and authoritative CI enforcement. |
 
-Read [the technical architecture](docs/Architecture.md) for system design.
-Read [the delivery pipeline](docs/Pipeline.md) for the process in detail.
+Start with [CONTEXT.md](CONTEXT.md) for the canonical document index. Read
+[the technical architecture](docs/Architecture.md) for system design and
+[the delivery pipeline](docs/Pipeline.md) for the process in detail.
 
 ## Why spec-driven development
 
@@ -108,8 +112,8 @@ that CI passed.
 
 ## Deferred work
 
-- Migrate role prompts to reviewed Mistral Skills in a later pass; do not
-  change their boundaries in this skeleton pass.
+- Refine the four Skills from real usage without merging implementation and
+  independent verification into one session.
 - Implement the requirements linter and its tests, then add the required
   specification workflow.
 - Add convenience hooks only after the canonical checks exist.

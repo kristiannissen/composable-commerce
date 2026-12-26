@@ -128,7 +128,7 @@ Statuses are `draft`, `in_review`, `approved`, and `superseded`.
 
 ## Current skeleton boundary
 
-This pass defines the policy, template, and machine-readable starter rules
-only. The linter, required CI workflow, hooks, and Skill migration are not
-yet implemented. Until the linter exists, reviews must record that filtering
-was performed manually and must not claim that CI passed.
+The policy, template, machine-readable starter rules, and four role Skills are
+defined. The linter, required CI workflow, hooks, application, and operational
+automation are not yet implemented. Until the linter exists, reviews must
+record that filtering was performed manually and must not claim that CI passed.
