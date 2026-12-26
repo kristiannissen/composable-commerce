@@ -1,0 +1,66 @@
+version: 1
+policy: "../STANDARD.md"
+matching:
+  case_sensitive: false
+  boundary: "whole-word-or-phrase"
+scope:
+  normative_headings:
+    - "Scope and actors"
+    - "Responsibility boundaries"
+    - "Inputs, outputs, and errors"
+    - "Data ownership, privacy, and retention"
+    - "Dependencies, failures, and retries"
+    - "Consistency and transaction boundaries"
+    - "Non-functional requirements"
+    - "Requirements"
+    - "Edge cases"
+    - "Verification traceability"
+    - "Out of scope"
+  informative_headings:
+    - "Sources and rationale"
+    - "Filtering exceptions"
+    - "Open questions"
+  reclassify_if_contains: "shall"
+obligation:
+  binding_term: "shall"
+  recommendation_term: "should"
+  permission_term: "may"
+severity:
+  error: "Blocks submission, approval, and CI"
+  review: "Requires explicit resolution before approval"
+rules:
+  - { id: "AMB-001", match: "word", value: "should", scope: "normative", severity: "error", message: "Use 'shall' for a binding requirement; 'should' is informative only." }
+  - { id: "AMB-002", match: "word", value: "might", scope: "normative", severity: "error", message: "State the required behaviour instead of a possibility." }
+  - { id: "AMB-003", match: "word", value: "could", scope: "normative", severity: "error", message: "State the required behaviour instead of a possibility." }
+  - { id: "AMB-004", match: "word", value: "may", scope: "normative", severity: "review", message: "Confirm that this is an explicit permission with a defined boundary." }
+  - { id: "AMB-005", match: "word", value: "appropriate", scope: "normative", severity: "error", message: "Define the required behaviour or criterion." }
+  - { id: "AMB-006", match: "word", value: "appropriately", scope: "normative", severity: "error", message: "Define the required behaviour or criterion." }
+  - { id: "AMB-007", match: "word", value: "correctly", scope: "normative", severity: "review", message: "Define what correct means and how it is verified." }
+  - { id: "AMB-008", match: "word", value: "efficiently", scope: "normative", severity: "review", message: "Define the efficiency metric and threshold." }
+  - { id: "AMB-009", match: "word", value: "fast", scope: "normative", severity: "error", message: "Define the latency or throughput metric and threshold." }
+  - { id: "AMB-010", match: "word", value: "quick", scope: "normative", severity: "error", message: "Define the latency or throughput metric and threshold." }
+  - { id: "AMB-011", match: "word", value: "quickly", scope: "normative", severity: "error", message: "Define the latency or throughput metric and threshold." }
+  - { id: "AMB-012", match: "phrase", value: "as needed", scope: "normative", severity: "error", message: "Define the condition that triggers the behaviour." }
+  - { id: "AMB-013", match: "phrase", value: "as required", scope: "normative", severity: "error", message: "Define the condition that triggers the behaviour." }
+  - { id: "AMB-014", match: "word", value: "reasonable", scope: "normative", severity: "error", message: "Define the acceptable limit or behaviour." }
+  - { id: "AMB-015", match: "word", value: "reasonably", scope: "normative", severity: "error", message: "Define the acceptable limit or behaviour." }
+  - { id: "AMB-016", match: "word", value: "adequate", scope: "normative", severity: "error", message: "Define the required measure or threshold." }
+  - { id: "AMB-017", match: "word", value: "adequately", scope: "normative", severity: "error", message: "Define the required measure or threshold." }
+  - { id: "AMB-018", match: "word", value: "proper", scope: "normative", severity: "error", message: "Define the required behaviour or criterion." }
+  - { id: "AMB-019", match: "word", value: "properly", scope: "normative", severity: "error", message: "Define the required behaviour or criterion." }
+  - { id: "AMB-020", match: "word", value: "suitable", scope: "normative", severity: "error", message: "Define the required behaviour or criterion." }
+  - { id: "AMB-021", match: "word", value: "user-friendly", scope: "normative", severity: "error", message: "Define observable usability criteria." }
+  - { id: "AMB-022", match: "phrase", value: "if possible", scope: "normative", severity: "error", message: "State a binding behaviour or move the idea to informative text." }
+  - { id: "AMB-023", match: "phrase", value: "where applicable", scope: "normative", severity: "error", message: "Define the exact applicability condition." }
+  - { id: "AMB-024", match: "word", value: "normal", scope: "normative", severity: "review", message: "Define the load or operating conditions." }
+  - { id: "AMB-025", match: "word", value: "typical", scope: "normative", severity: "review", message: "Define the reference case or operating conditions." }
+  - { id: "AMB-026", match: "word", value: "usually", scope: "normative", severity: "review", message: "Define the exact condition and the exception behaviour." }
+  - { id: "AMB-027", match: "word", value: "often", scope: "normative", severity: "review", message: "Define the frequency or condition." }
+  - { id: "AMB-028", match: "word", value: "several", scope: "normative", severity: "review", message: "Define the quantity or range." }
+  - { id: "AMB-029", match: "word", value: "many", scope: "normative", severity: "review", message: "Define the quantity or range." }
+  - { id: "AMB-030", match: "word", value: "few", scope: "normative", severity: "review", message: "Define the quantity or range." }
+  - { id: "AMB-031", match: "word", value: "some", scope: "normative", severity: "review", message: "Define the included set or quantity." }
+  - { id: "AMB-032", match: "word", value: "enough", scope: "normative", severity: "review", message: "Define the required measure or threshold." }
+  - { id: "AMB-033", match: "word", value: "sufficient", scope: "normative", severity: "review", message: "Define the required measure or threshold." }
+  - { id: "AMB-034", match: "word", value: "relevant", scope: "normative", severity: "review", message: "Define the selection or relevance criterion." }
+  - { id: "AMB-035", match: "word", value: "timely", scope: "normative", severity: "review", message: "Define the deadline or latency threshold." }

@@ -28,13 +28,14 @@ snippet. If you can't quote it, you don't have it.
   watching -> OPEN.md (~30 lines, newest first, shrink it when you can).
 
 ## Escalation verdict (exactly one)
-Input: failing scenario, trimmed output of all attempts, the module diff.
+Input: failing verification case, trimmed output of all attempts, the module
+diff.
 - fix-code — implementation wrong: name the cause and the flaw in the
   approach, not the symptom -> one more Coder round with the diagnosis.
 - fix-contract — a dependency's schema or card doesn't match reality ->
   stops, you decide.
-- fix-spec — requirements and Gherkin contradict or are untestable ->
-  stops, back to Gate A.
+- fix-spec — requirements or verification criteria contradict each other or
+  are untestable -> stops, returns to requirements baseline review.
 Evidence thin -> fix-code with stated uncertainty, never an invented
 contract or spec problem.
 

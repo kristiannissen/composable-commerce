@@ -1,91 +1,87 @@
 # AGENTS.md
 
-House rules for any coding agent working in this repository. These apply
-regardless of the tool used (CLI, IDE, cloud session). This file is your
-entry point; read it before changing anything.
+Entry point for any agent working in this repository, regardless of whether
+the session is local, browser-based, or in a cloud sandbox.
 
-## Your seat
+## Current phase
 
-You are a coding agent in one of two seats, named by your session
-prompt: the Tester (.ai/prompts/tester.md) or the Coder
-(.ai/prompts/coder.md). Hard rules that apply to every agent:
-.ai/conventions.md. The process you are part of, including the gates
-and the acceptance slice: docs/Pipeline.md (minimal mode). The system
-being built: docs/Architecture.md.
+The repository is building a requirements and delivery skeleton. No
+implementation seat is active in this phase.
 
-The pipeline around you, one line per seat: Requirements drafts
-requirements.md from INSTRUCTIONS.md (chat); Gherkin appends ##
-Scenarios to it (chat); the Tester derives the Pest suite from the
-approved spec, blind to the implementation (session); the Coder makes
-the chain green from failure reports (session). Spec files are
-human-owned; tests are Tester-owned; module code is the Coder's.
-Whatever seat you hold, the other seats' property is closed to you.
+Read these canonical documents before acting:
 
-In one line: an approved spec (requirements.md, rules and scenarios) is
-your work order; you work inside your seat, prove the chain, and never
-push what you have not seen work.
+- `requirements/STANDARD.md` — requirements policy and approval rules
+- `requirements/TEMPLATE.md` — mandatory feature structure
+- `requirements/rules/ambiguity.yml` — starter machine-readable filters
+- `.ai/conventions.md` — shared agent enforcement rules
+- `docs/Pipeline.md` — target flow and deferred work
+- `docs/Architecture.md` — technical and data boundaries
 
-## Project map
+Existing `.ai/prompts/` files and feature specifications are retained
+unchanged for later migration or rewriting. They are not canonical
+instructions or approved baselines for new requirements. Do not edit prompts,
+create Skills, add hooks, or add workflows during this skeleton phase.
 
-Headless B2B commerce platform. Standalone services in apps/api/modules/,
-communicating only via events. Each module publishes its contracts in its
-own schema.json. Agent scaffolding lives in .ai/. The pipeline runs in
-minimal mode: humans drive the roles; ai:* orchestration exists only when
-a manual step has repeated.
+## Requirements work
 
-The project is developed in the browser: cloud coding sessions (Vibe Code
-Web) and Work chats. There is no local environment to set up, and no API
-key is part of the process.
-
-Feature requirements live in requirements/ (frontend/, backend/, shared
-contracts in product-schema/), indexed in requirements/README.md. PLP and
-PDP set the convention; new features follow it, one file per surface.
-They are drafts until approved at Gate A.
+- Start from `requirements/TEMPLATE.md` and complete every applicable
+  boundary section.
+- Binding requirements use `shall` and an observable result. Follow the
+  canonical policy for `should`, `may`, and informative text.
+- Give every requirement a unique ID, source, boundary, and verification
+  method. Edge cases cite their parent requirement and exact outcome.
+- Apply the ambiguity rules to normative sections. Report the file, line,
+  requirement ID where available, rule ID, matched text, and reason.
+- Never interpret, paraphrase, or silently correct ambiguous wording. Return
+  it to the requirements author.
+- Do not claim that a linter or CI passed when those checks do not exist.
+  Record manual checks honestly.
+- Requirements authoring does not include module source, implementation
+  code, migrations, or commands. Missing input goes to Open questions.
+- A human approves the baseline through a reviewed pull request. An agent
+  cannot approve its own output or change rules to suppress a finding.
 
 ## Hard boundaries
 
-- Work only inside the module you were given. Never edit another module,
-  its composer.json or schema.json.
-- Coder seat: never edit or open tests/ (Tester-owned). Tester seat:
-  you own tests/ alone; never open or edit module source or migrations.
-- Never edit or open: .ai/conventions.md, .ai/prompts/,
-  .ai/hardening/, requirements/, .github/PULL_REQUEST_TEMPLATE.md,
-  MODULE.md fact sections (generated). Human-owned files.
-- No cross-service coupling: no imports from another module, no
-  cross-schema tables, columns, FKs or queries. One DB schema per module,
-  granted to that module only. Migrations touch your module's schema
-  alone.
-- No new module by hand: use `php artisan make:module <Name>`.
-- Never invent APIs, packages, config keys or event fields. The only
-  source for external APIs is .ai/vendors/*. If it is not there, stop.
-- Never install or invoke external coding harnesses, CLI agent tools or
-  model runtimes (Pi, anything similar). The cloud sandbox is the
-  runtime; the browser workflow has nothing to set up.
+- Work only inside the assignment and module given by the human. Never edit
+  another module, its dependency manifest, or its published contract.
+- Human-owned policy, prompts, requirements, and generated fact sections are
+  changed only through an explicitly assigned, reviewed documentation task.
+- No cross-service imports, tables, columns, foreign keys, or queries. One
+  database schema and role per service.
+- No new module by hand; use `php artisan make:module <Name>` when application
+  scaffolding exists.
+- Never invent APIs, packages, configuration keys, or event fields. External
+  API facts come only from `.ai/vendors/`; missing facts are a stop.
+- The browser cloud sandbox is the runtime. Do not install external coding
+  harnesses or model runtimes.
 
-## Verification first
+## Verification and delivery
 
-- The approved spec and the Tester's failure reports are the work
-  order; make them green. Never weaken, skip, mark flaky, or delete a
-  test; report a suspected bad test instead.
-- Reproduce a reported bug before fixing it, and attach proof (the
-  failing output, before/after).
-- Every change ends with the full chain and must pass:
-  php -l -> Pint -> PHPStan -> Pest -> arch.
-- Red is not delivered. Nothing is done until the chain is green.
+- Never weaken, skip, mark flaky, or delete a check to obtain a green result.
+- Reproduce a reported defect before fixing it and attach before/after proof.
+- When application checks exist, run them cheapest first:
+  `php -l -> Pint -> PHPStan -> Pest -> arch`.
+- State which requirement IDs and baseline commit a change implements.
+- State exactly which checks ran and their evidence. Red or unrun checks are
+  not delivered as green.
 
 ## Stops
 
-Stop and report instead of acting when:
+Stop and report instead of guessing when:
 
-- An event, schema.json contract or public route needs to change
-- Anything touches pricing, VAT, order totals, auth/HMAC, or migrations
-- A task is marked urgent: urgency never skips verification
-- Attempts sharing the same diagnosis count once; a third run needs a
-  new diagnosis, else stop
-"I don't know" is a valid answer. Say it instead of guessing.
+- A requirement is ambiguous, compound, unverifiable, or missing a boundary
+- Open questions remain or a baseline has not been approved
+- An event, published contract, public route, or migration needs to change
+- Work touches pricing, VAT, order totals, authentication, or HMAC
+- The same failure diagnosis repeats; a third attempt needs a materially
+  different diagnosis or escalation
+- Required external facts are absent
+
+`I do not know` is a valid answer.
 
 ## Merge gate
 
-Every delivered change states: what was built, which spec it implements
-(test IDs), proof of the green chain, and anything left open. You don't
-push what you haven't seen work. A change without proof stays a draft.
+Every delivered change states its requirement IDs, baseline commit, files
+changed, checks and evidence, and anything left open. A change without proof
+remains a draft.
