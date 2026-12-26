@@ -19,10 +19,11 @@ Read these canonical documents before acting:
 - `docs/Pipeline.md` — target flow and deferred work
 - `docs/Architecture.md` — technical and data boundaries
 
-Existing feature specifications are retained unchanged as legacy reference
-material, not approved baselines for new requirements. Use only the assigned
-Skill and mode in a fresh session. Do not edit your own Skill or policy files,
-add hooks, or add workflows during implementation or verification.
+Legacy frontend/backend specifications have been removed, and
+`requirements/product-schema/` is preserved. Start new features from
+`requirements/TEMPLATE.md`; no feature baseline is approved. Use only the
+assigned Skill and mode in a fresh session. Do not edit your own Skill or
+policy files, add hooks, or add workflows during implementation or verification.
 
 ## Requirements work
 

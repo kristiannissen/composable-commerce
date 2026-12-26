@@ -20,9 +20,11 @@ Skills:
 - The linter, hooks, workflows, application code, and operational automation
   remain deferred.
 
-Existing feature files are reference material, not approved baselines under
-the new standard. Implementation waits for requirements that have been
-rewritten, reviewed, and approved under `requirements/STANDARD.md`.
+Legacy frontend/backend feature specifications have been removed.
+`requirements/product-schema/` is preserved as shared contract material. No
+feature specifications or approved baselines exist; start new features from
+`requirements/TEMPLATE.md` and approve them under `requirements/STANDARD.md`.
+Implementation waits for a new approved baseline.
 
 ## Repository organisation
 
@@ -34,6 +36,7 @@ and **implementation**:
 | `CONTEXT.md` | Canonical index of authoritative project context and role guides. |
 | `requirements/` | Feature intent, boundaries, approval status, and traceability. Start with `STANDARD.md`, `TEMPLATE.md`, and `README.md`. |
 | `requirements/rules/` | Versioned, machine-readable rules shared by reviewers, Skills, and future CI checks. |
+| `requirements/product-schema/` | Preserved shared product contract material. |
 | `docs/Pipeline.md` | The target SDD workflow, role boundaries, sandbox isolation, stops, and deferred automation. |
 | `docs/Architecture.md` | The sole detailed technical architecture reference: services, contracts, data, HTTP, storefront, and testing. |
 | `.vibe/skills/` | Four role guides: requirements, implementation, verification, and operations. |
@@ -97,14 +100,19 @@ owns it, and how it will be verified before implementation starts.
 Stakeholder inputs
   -> requirements collaboration with the human owner
   -> feature draft from requirements/TEMPLATE.md
-  -> structure, boundary, ambiguity, and traceability checks
+  -> requirements Skill exit checks for IDs, citations, vocabulary, and coverage
   -> human approval of a versioned requirements baseline
+  -> planned spec.yml submission-integrity check only
   -> independent verification derivation in a fresh sandbox
   -> isolated implementation on one feature branch
   -> independent verification of the integrated change
   -> required CI checks and guarded delivery
   -> operational feedback and reviewed improvement proposals
 ```
+
+The requirements Skill owns authoring quality. Future `spec.yml` checks only
+baseline/register integrity and evidence presence; it does not repeat authoring
+checks or rewrite requirements.
 
 The current skeleton does not execute this flow. Until the linter and required
 workflows exist, reviews must state that checks were manual and must not claim
@@ -114,10 +122,10 @@ that CI passed.
 
 - Refine the four Skills from real usage without merging implementation and
   independent verification into one session.
-- Implement the requirements linter and its tests, then add the required
-  specification workflow.
+- Implement the submission-integrity linter and `spec.yml` without duplicating
+  Skill authoring checks.
 - Add convenience hooks only after the canonical checks exist.
-- Rewrite existing feature specifications from `TEMPLATE.md` and approve new
-  baselines before implementation.
+- Create new feature specifications from `TEMPLATE.md` and approve baselines
+  before implementation.
 - Add application scaffolding, independent verification, delivery, and
   operational automation incrementally.
