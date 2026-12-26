@@ -47,6 +47,9 @@ These rules apply to every role and session. Breaking them is a failed run.
   `requirements/TEMPLATE.md` is the mandatory structure;
   `requirements/rules/ambiguity.yml` contains the starter filters. Do not
   maintain a competing word list here.
+- IDs, citations, vocabulary, and coverage are requirements Skill exit
+  criteria. Future `spec.yml` checks only baseline/register integrity and
+  evidence presence; it does not repeat authoring checks or rewrite requirements.
 - Binding requirements use `shall` and an observable result. `should` is
   prohibited in normative text. `may` requires an explicit permission and
   boundary.

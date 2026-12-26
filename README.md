@@ -100,14 +100,19 @@ owns it, and how it will be verified before implementation starts.
 Stakeholder inputs
   -> requirements collaboration with the human owner
   -> feature draft from requirements/TEMPLATE.md
-  -> structure, boundary, ambiguity, and traceability checks
+  -> requirements Skill exit checks for IDs, citations, vocabulary, and coverage
   -> human approval of a versioned requirements baseline
+  -> planned spec.yml submission-integrity check only
   -> independent verification derivation in a fresh sandbox
   -> isolated implementation on one feature branch
   -> independent verification of the integrated change
   -> required CI checks and guarded delivery
   -> operational feedback and reviewed improvement proposals
 ```
+
+The requirements Skill owns authoring quality. Future `spec.yml` checks only
+baseline/register integrity and evidence presence; it does not repeat authoring
+checks or rewrite requirements.
 
 The current skeleton does not execute this flow. Until the linter and required
 workflows exist, reviews must state that checks were manual and must not claim
@@ -117,8 +122,8 @@ that CI passed.
 
 - Refine the four Skills from real usage without merging implementation and
   independent verification into one session.
-- Implement the requirements linter and its tests, then add the required
-  specification workflow.
+- Implement the submission-integrity linter and `spec.yml` without duplicating
+  Skill authoring checks.
 - Add convenience hooks only after the canonical checks exist.
 - Create new feature specifications from `TEMPLATE.md` and approve baselines
   before implementation.

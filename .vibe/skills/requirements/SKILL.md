@@ -27,8 +27,11 @@ baseline review package, never implementation code.
   condition, and an observable result.
 - Complete every applicable boundary section and assign a verification method
   to every requirement and edge case.
-- Apply `requirements/rules/ambiguity.yml` to normative sections. Report the
-  file, line, requirement ID where available, rule ID, matched text, and reason.
+- Own ID uniqueness, citation resolution, vocabulary filtering, and coverage
+  before baseline submission. Apply `requirements/rules/ambiguity.yml` to
+  normative sections and report the file, line, requirement ID where available,
+  rule ID, matched text, and reason. Any finding means this Skill has failed:
+  stop and return the draft to the author instead of handing it to CI.
 - Trace sources `[I-n]`, architecture boundaries `[B-n]`, requirements
   `[R-n]` and `[NFR-n]`, and edge cases `[E-n]` in both directions.
 - Resolve every filtering finding and open question before requesting baseline
@@ -58,7 +61,7 @@ baseline review package, never implementation code.
 
 - An updated feature draft or baseline review package
 - Requirement and edge-case IDs with verification methods
-- Filtering results and two-way traceability
+- Exit evidence for IDs, citations, vocabulary, and coverage
 - Remaining open questions and the evidence for checks actually performed
 
 ## Stops

@@ -48,8 +48,9 @@ compound, unverifiable, or untraceable wording still fails this standard.
 The starter rules live in `rules/ambiguity.yml` and are applied
 case-insensitively as whole words or phrases, not arbitrary substrings.
 
-- An `error` finding blocks submission, approval, and the required CI check.
-- A `review` finding requires an explicit resolution in the review PR;
+- An `error` finding stops the requirements Skill and blocks baseline
+  submission.
+- A `review` finding requires explicit resolution before baseline submission;
   an unresolved review finding blocks approval.
 - A finding reports the file, line, requirement ID where available, rule ID,
   matched text, and reason.
@@ -58,6 +59,11 @@ case-insensitively as whole words or phrases, not arbitrary substrings.
 - The starter list is not exhaustive. New rules are added through reviewed
   pull requests when real ambiguity repeats; the list is not expanded
   speculatively.
+
+IDs, citations, vocabulary, and coverage are requirements Skill exit criteria.
+Future `spec.yml` checks only baseline/register integrity and evidence presence;
+it does not repeat these authoring checks or rewrite requirements. Defects
+reaching CI are escalated as Skill failures.
 
 A requirement must define any measurement that matters, including the
 metric, threshold, unit, load or operating conditions, and verification
@@ -130,6 +136,7 @@ Statuses are `draft`, `in_review`, `approved`, and `superseded`.
 ## Current skeleton boundary
 
 The policy, template, machine-readable starter rules, and four role Skills are
-defined. The linter, required CI workflow, hooks, application, and operational
-automation are not yet implemented. Until the linter exists, reviews must
-record that filtering was performed manually and must not claim that CI passed.
+defined. Requirements Skill evidence is currently manual. The
+submission-integrity `spec.yml`, hooks, application, and operational automation
+are not yet implemented. Reviews must record manual Skill checks and must not
+claim that CI passed.

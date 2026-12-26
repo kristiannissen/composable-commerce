@@ -25,11 +25,16 @@ Changes to it require a reviewed pull request and impact analysis.
 2. Record sources as `[I-n]` and reusable architecture boundaries as `[B-n]`.
 3. Complete every applicable boundary section and write atomic requirements
    with verification methods.
-4. Apply `STANDARD.md` and `rules/ambiguity.yml`. Record whether checks were
-   manual or automated; do not claim unavailable CI checks passed.
+4. The requirements Skill applies `STANDARD.md` and `rules/ambiguity.yml` and
+   owns IDs, citations, vocabulary, and coverage before submission. Record
+   manual or automated evidence; any finding stops the Skill and returns the
+   draft to the author.
 5. Resolve every error and review finding and close all open questions.
 6. Open a pull request for human baseline approval. Record the approved
    commit SHA and status in the register below.
+7. After approval, the planned `spec.yml` checks only baseline/register
+   integrity and evidence presence. It does not repeat authoring checks or
+   rewrite requirements.
 
 Implementation does not start from a draft or an unapproved baseline.
 Approved baselines change only through a new reviewed pull request and

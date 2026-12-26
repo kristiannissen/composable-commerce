@@ -20,13 +20,18 @@ and operational automation remain deferred.
 2. **Draft** — the feature follows `requirements/TEMPLATE.md`. Requirements
    use unique IDs, binding `shall` language, observable outcomes, and
    verification methods.
-3. **Validate** — structure, mandatory boundaries, ambiguity rules,
-   citations, and two-way traceability are checked. Errors block progress;
-   review findings require explicit resolution. Automation never rewrites a
-   requirement to clear a finding.
-4. **Approve the baseline** — a human reviews and approves a pull request.
-   The approved commit SHA is recorded in `requirements/README.md`.
-   Implementation does not start before this point.
+3. **Skill gate** — before baseline submission, the requirements Skill checks
+   structure, mandatory boundaries, IDs, citations, vocabulary, and coverage.
+   Any finding means the Skill has failed: stop and return the draft to the
+   author. Do not hand the baseline to CI or rewrite the requirement to clear
+   the finding.
+4. **Approve and verify the baseline** — a human reviews intent and approves
+   the pull request. The planned `spec.yml` then checks only submission
+   integrity: baseline/register agreement, baseline immutability, and presence
+   of the Skill's evidence package. It does not repeat IDs, citations,
+   vocabulary, or coverage checks and never rewrites requirements. The approved
+   commit SHA is recorded in `requirements/README.md`. Implementation does not
+   start before this point.
 5. **Derive verification** — the verification Skill in `derive` mode uses a
    fresh sandbox and the approved baseline while blind to module source.
 6. **Implement** — the implementation Skill uses another fresh sandbox with
@@ -41,6 +46,13 @@ and operational automation remain deferred.
 9. **Operate and improve** — the operations Skill uses `triage` mode for
    incidents and `learn` mode for reviewed improvement proposals. Monitoring
    and release execution remain deterministic workflow responsibilities.
+
+## Validation responsibilities
+
+The requirements Skill owns IDs, citations, vocabulary, and coverage before
+baseline submission. Future `spec.yml` owns only baseline/register integrity
+and evidence presence. A defect reaching CI is escalated as a Skill process
+failure, not silently corrected or reprocessed as a new authoring stage.
 
 ## Four Skills and role isolation
 
@@ -103,7 +115,7 @@ current skeleton.
 | Feature specifications | Legacy frontend/backend files removed; new features start from `TEMPLATE.md` |
 | Role guides | Four Skills defined; refinement from real usage deferred |
 | `.ai/` | Only shared conventions and external-system fact guidance retained |
-| Linter and specification workflow | Not implemented |
+| Submission-integrity workflow | Not implemented; authoring checks are not duplicated |
 | Hooks | Not implemented; later convenience layer only |
 | Application and verification assets | Not implemented |
 | Delivery and operations | Target flow only |
