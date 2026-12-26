@@ -52,8 +52,9 @@ database/bootstrap.sql (schemas and roles, infrastructure as code,
 never hand-created and never created by an agent). Sessions, CI and any
 local clone get an identical disposable database: migrations, seeders
 and fixture builders in git carry everything worth keeping, rows carry
-nothing. No staging instance and no hosted provider in the development
-phase; one is chosen only when something needs to run continuously.
+nothing. Continuous hosting follows [Hosting](#hosting); it does not change
+the requirement that development and CI databases remain disposable and
+reproducible from code.
 
 Reliability, decided once as infrastructure:
 
@@ -101,6 +102,40 @@ visitors. All traffic goes through one public gateway with HMAC-signed
 requests; the storefront never addresses a service directly. URL
 patterns, CMS, analytics and UX baseline wait for
 Frontend.md (planned).
+
+## Hosting
+
+The target for continuous development and small-scale hosting is
+[Oracle Cloud Always Free](https://www.oracle.com/cloud/free/) in an EU home
+region. This is a target, not a provisioned environment.
+
+### Services
+
+Run three Docker services:
+
+- `web`: PHP 8.x application and web server.
+- `db`: PostgreSQL with a persistent named volume. Oracle Database is not used.
+- `queue`: Laravel worker using the database queue on PostgreSQL, so no
+  separate Redis or RabbitMQ broker is required.
+
+The web and queue services may share the Laravel image with different startup
+commands or use separate images. Use ARM64-compatible images on Ampere A1.
+Start with Docker Compose; Coolify or Dokploy is optional for a management
+dashboard. Split PostgreSQL or the worker onto a second VM when resource usage
+requires it.
+
+### Operating boundaries
+
+- Always Free limits and regional capacity can change; verify them before
+  provisioning. Resources are tied to the home region, and idle instances may
+  be reclaimed.
+- You manage Linux, Docker, security, updates, monitoring, and backups. Keep
+  PostgreSQL data on a persistent volume, take offsite backups, and set budget
+  alerts. Expect to provide a payment method for identity verification.
+- An EU home region provides data residency, not a European operator; Oracle
+  is a US company.
+- Always Free is appropriate for development and small-scale workloads, not an
+  uptime or production service-level guarantee.
 
 ## Testing
 
