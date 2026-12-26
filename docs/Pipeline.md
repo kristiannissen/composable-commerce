@@ -1,305 +1,97 @@
-# Agentic pipeline
+# Delivery pipeline
 
-Built for one engineer on a small budget. You give instructions; agents turn them into a delivered module. Orchestration is deterministic (Artisan commands), agents are stateless calls, and nothing carries over between runs except files in the repo.
+## Purpose and current status
 
-## Flow
+The target is specification-driven delivery informed by ISO/IEC/IEEE 29148.
+The human owner participates in requirements elicitation and baseline
+approval and handles escalations. Downstream work is intended to be
+automated through narrow roles, fresh sandboxes, and deterministic gates.
 
-One engineer, two blocking gates per module: Gate A approves intent, Gate B accepts delivered behavior. Everything else is a script, a skim or a batch.
+The current pass builds documentation and rules only. It does not execute
+this pipeline. Existing `.ai/prompts/` files are unchanged and are not the
+canonical instructions for new requirements. Skills, the linter, hooks,
+workflows, application code, and operational automation remain deferred.
 
-```text
-modules/<Module>/INSTRUCTIONS.md                         <- you
-  -> Requirements chat (Vibe Work)               you + Requirements agent -> requirements.md
-  -> php artisan ai:approve <Module> requirements   -- Gate A (you; the intent gate)
-  -> Gherkin chat                                appends ## Scenarios to requirements.md; scripts check it
-  -> php artisan ai:approve <Module> gherkin        skim the appended @E section
-  -> Tester chat                                 Pest suite derived from the approved spec,
-                                                    blind to the build session
-  -> Build session (Vibe Code Web)               Coder until lint, PHPStan, Pest, arch, Infection pass against the Tester's failure reports;
-                                                   every new event has an outbox write, every listener a dedup check.
-                                                   A module touching the event bus runs the queue-driver suite once.
-                                                   Attempts sharing a diagnosis count once; a third run needs a
-                                                   new diagnosis, else escalation. Max per module: three Coder
-                                                   runs + one escalation session.
-  -> php artisan ai:deliver <Module>                card facts checked, SYSTEM_MAP.md regenerated; prepares the commit
-  Gate B (you): acceptance slice                     two or three golden scenarios against the delivered
-                                                   behavior; push only on your ok
-Periodic (every 3-4 delivered modules):
-  -> manual audit (you)                             whole diff since the last audit, worked through
-                                                   .ai/hardening/CHECKLIST.md
-  -> fix sessions (Vibe Code Web, findings report
-   pasted in)                       fix rounds for blocking findings
-```
+## Target flow
 
-Approval is a commit of the artefact. A command refuses to run if the previous artefact changed after approval. `ai:deliver` refuses to run while anything is red or the card doesn't match the code. Audits never block delivery.
+1. **Elicit** — the human owner and requirements role identify stakeholder
+   needs, sources `[I-n]`, actors, constraints, and boundaries without
+   exposing module source.
+2. **Draft** — the feature follows `requirements/TEMPLATE.md`. Requirements
+   use unique IDs, binding `shall` language, observable outcomes, and
+   verification methods.
+3. **Validate** — structure, mandatory boundaries, ambiguity rules,
+   citations, and two-way traceability are checked. Errors block progress;
+   review findings require explicit resolution. Automation never rewrites a
+   requirement to clear a finding.
+4. **Approve the baseline** — a human reviews and approves a pull request.
+   The approved commit SHA is recorded in `requirements/README.md`.
+   Implementation does not start before this point.
+5. **Derive verification** — an independent role in a fresh sandbox derives
+   verification assets from the approved baseline while blind to the
+   implementation.
+6. **Implement** — a fresh coding sandbox receives one feature, one branch,
+   the approved baseline, its assigned module, and failure reports. It works
+   test-first and never changes verification assets to obtain green.
+7. **Verify independently** — another fresh sandbox checks the integrated
+   change against every requirement and records evidence and uncovered IDs.
+8. **Deliver** — required workflows run the full check chain, protected-path
+   rules, contract checks, and acceptance evidence. Guarded merge or release
+   additionally requires health checks and rollback when a target exists.
+9. **Operate and improve** — monitoring and triage produce structured
+   reports. Learning proposals change policy, requirements, tests, or Skills
+   only through reviewed pull requests.
 
-Failures become pipeline improvements by one convention line in `.ai/conventions.md`: when the same failure shows up twice (audits and escalations are the record), add a check or a convention line. No learning agent, no lesson files.
+## Roles and isolation
 
-## Minimal mode: manual first
-
-The flow above is the destination, not the starting point. Until a manual
-step repeats, you drive it by hand. The roles and their prompts stay the
-same:
-
-- Requirements and Gherkin: a chat with .ai/prompts/<role>.md pasted in
-  plus the inputs the prompt names. Same output, no PHP around it.
-- Tester: a chat with .ai/prompts/tester.md deriving the Pest suite
-  from the approved spec, blind to the build session. Failure reports
-  are pasted into the Coder session; code never goes the other way.
-- Coder: a Vibe Code Web session (browser, cloud sandbox) with AGENTS.md
-  and .ai/prompts/coder.md as instructions, working from the spec and
-  failure reports only. No coding harness is installed or invoked in
-  this mode; the cloud sandbox is the runtime.
-- You are the scripts: citation, coverage and vocabulary checks are your
-  read of the draft. The gates and the slice never change.
-- Automated from day one (the whole protection layer at this scale): pest
-  arch tests on module folders, a scenario-coverage check ([R-n] and
-  @E-n both ways), one CI workflow running the chain.
-- Deferred until earned: MODULE fact diffs and SYSTEM_MAP.md generation
-  (`ai:deliver`, a deterministic script). Out of scope, not deferred:
-  pay-per-token ai:* command wrappers, spend.csv, harness worktrees —
-  development runs on the subscription alone. Reliability stays
-  proportional to consumers: the outbox write exists from the first
-  event; idempotency listeners and the replay/kill test arrive with the
-  first consumer.
-- In-browser and subscription-billed, end to end: Work chats for
-  Requirements and Gherkin, Vibe Code Web sessions for building. No API
-  key, no local installs, no pay-per-token spend. No Mistral API key is
-  ever provisioned: development is the whole project, and every LLM
-  step runs on the subscription. Deterministic wrappers (ai:approve,
-  ai:deliver) exist without any key.
-
-Earn rule: automate the step you catch yourself repeating, or the check
-you skipped once out of tiredness. Everything else keeps a human driver.
-
-## Your time
-
-| Step | What you do | Time |
-|---|---|---|
-| `INSTRUCTIONS.md` | Write business lines and technical notes | 10 min |
-| Requirements chat | Answer the agent's edge-case questions | 30–60 min |
-| Gate A | Approve | 2 min |
-| Gherkin | Skim the `@E` scenarios | 5 min |
-| Escalation session | Drive the verdict in Vibe Code | Rare |
-| Gate B | Run the acceptance slice | 5 min |
-| Periodic audit | Work the checklist, triage into fix rounds and `OPEN.md` | ~30 min per run |
-
-## Agents
-
-| Agent | Input (all it gets) | Output | Must NOT |
+| Role | Receives | Produces | Must not |
 |---|---|---|---|
-| Requirements | `conventions.md`, `INSTRUCTIONS.md` (Business + External systems), `SYSTEM_MAP.md`, cards of modules it names, current draft + your last answer | `requirements.md` | mention code or frameworks; invent rules or integrations; finish with open questions |
-| Gherkin | `conventions.md`, approved `requirements.md`, dependency cards | `## Scenarios` section of `requirements.md` (Gherkin) | add scope; skip an `[R-n]` or `[E-n]`; assert implementation detail |
-| Coder | `conventions.md`, requirements (rules and scenarios), `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` it needs, Tester failure reports, the module folder | code, migrations, `MODULE.md` notes | edit `requirements.md`, tests (Tester-owned), `composer.json` or other modules; open test source |
-| Tester | `conventions.md`, approved `requirements.md` (rules + scenarios), `INSTRUCTIONS.md` (Technical notes), dependency cards + schemas, `.ai/vendors/*` in scope | test suite (Pest) + failure reports | see the implementation; write implementation code; weaken, skip or delete a test; negotiate spec meaning |
+| Requirements | Named sources, current draft, human answers | Feature draft and open questions | See module source, invent facts, approve its own output |
+| Verification derivation | Approved baseline and named contracts | Verification assets traced to requirement IDs | See implementation or weaken coverage |
+| Coder | Approved baseline, assigned module, failure reports | Implementation and evidence | Edit requirements or verification assets, exceed module scope |
+| Independent verifier | Integrated change and approved baseline | Requirement-by-requirement verdict and evidence | Grade from implementation assumptions or hide uncovered IDs |
+| Triage and learning | Structured operational and verification reports | Incident analysis and improvement PRs | Activate changes directly |
 
-Audit and escalation are human work: you with `.ai/hardening/CHECKLIST.md`, in a Vibe Code session when interactive.
+Each implementation or verification task uses a fresh sandbox and branch.
+Git-reviewed Markdown artefacts are the hand-off; sandboxes do not share a
+filesystem or conversation history. Independent features may run in parallel
+only when their files and integration order are independent.
 
-Enforcement, in order of cheapness: the Coder runs on a DB role granted only its module's schema, so a cross-service query fails at the database. In browser mode the "must not" list is enforced by the prompt, arch tests and the required CI checks; a local CLI harness (e.g. Pi's protected paths) can add filesystem-level protection when running scripted from a machine. Arch tests and card diffs catch the rest in `ai:deliver`.
+Skill instructions are not a security boundary. Enforcement comes from
+sandbox scope, protected paths, CODEOWNERS, database roles, and required CI
+checks. Hooks are convenience checks only; workflows are authoritative.
 
-## Requirements: discussion first
+## Stop and escalation conditions
 
-The expensive thinking happens here, with you. In `--chat` mode the agent challenges each rule against a fixed edge-case checklist (see `.ai/prompts/requirements.md`) and asks only what applies. Every answer becomes a rule `[R-n]`, an edge case `[E-n]` with an exact outcome, or an out-of-scope line.
+Stop and return to the human owner when:
 
-Each turn sends `INSTRUCTIONS.md`, the current draft and your last answer, never the full transcript, so a long discussion costs the same per turn as a short one.
+- A requirement is ambiguous, compound, unverifiable, or missing a boundary
+- Filtering findings or open questions remain unresolved
+- A baseline has not been approved or has changed during downstream work
+- External facts, contracts, or ownership are missing
+- Work touches pricing, VAT, order totals, authentication, HMAC, migrations,
+  public routes, or published events outside the assignment
+- The same failure diagnosis repeats; a third attempt requires a materially
+  different diagnosis or escalation
+- A check cannot pass without weakening a test or crossing a boundary
 
-Gate A script: *Open questions* is empty, every `[R-n]` cites an `[I-n]`, every `[E-n]` cites an `[R-n]` and states its outcome with exact status and event names.
+## Current skeleton and deferred work
 
-The zero-cost option is the default: hold the discussion in a Work chat you already pay for, using the same prompt, and paste the result into `requirements.md` (the discussion input is `INSTRUCTIONS.md` + draft + your last answer, so it fits one message). `ai:requirements <Module> --validate` runs the checks only.
-
-## Feature requirements
-
-Feature-level requirements live in `requirements/`: one file per surface
-the feature touches (`frontend/<feature>.md`, `backend/<feature>.md`),
-indexed with the feature table and shared conventions in
-`requirements/README.md`. PLP and PDP set the convention; every new
-feature (cart, checkout, order confirmation, ...) follows it:
-
-- One file per surface. The second surface cross-references; requirements
-  are never duplicated across the two.
-- Shared contracts (`requirements/product-schema/`) are linked, never restated.
-- Capabilities are named by role, not by vendor ("the search service");
-  a replacement engine must satisfy the same text unchanged.
-- Grounded in cited research where it exists (UX sources for the
-  storefront, API docs for integrations); sources linked in the file.
-- Every file lists open questions and is a draft until approved at
-  Gate A. Nothing is implemented before approval.
-- Approved feature requirements are the source material for the
-  `INSTRUCTIONS.md` files that enter the build flow above.
-
-## Gherkin: derived, not designed
-
-One `Rule:` per `[R-n]`, at least one happy-path scenario per rule, and one scenario per `[E-n]`, tagged `@E-n`. Scripts check coverage both ways. The format is Gherkin, kept for its baked-in examples: Given/When/Then makes a scenario readable without training. The section is human-approved, read by the Tester and the Coder, and executed by nothing — an approved contract, never a parser target. (Gherkin 2008, EARS 2009: the age was never the issue; what executes the words is.)
-
-Format guardrails, script-checkable: spec files are policed by the
-conventions.md word list, so "appropriate", "as needed" or "should" is a failed
-check and ambiguity surfaces at your skim, not inside the build. Specs
-stay declarative: a spec file states facts and never carries
-instructions to an agent, which also makes it a dead end for prompt
-injection from LLM-drafted requirements.
-
-Execution belongs to the Tester role: a separate session derives the Pest suite from the approved spec, blind to the implementation, speaking in events, statuses, HTTP responses and stored state. The Tester may only add tests; weakening one is a stop-and-report. The Coder never opens test source: it works from failure reports (scenario id, expected vs observed, trimmed output). No agent grades its own work, no suite can be bent to fit the code, and the chain, not an agent, is the grader. Enforcement honesty: in a shared repo the blindness is prompt-enforced and audit-checked; the scripted mode's separate worktree is the upgrade if special-casing ever shows up.
-
-## Gate B: the acceptance slice
-
-Green tests prove the module matches its spec; they cannot prove the spec matches your intent. Before the commit is pushed, run two or three golden scenarios against the delivered behavior: one authenticated request, one money path, one event consequence. Five minutes, your own hands (curl through the gateway or a watched suite rerun). Surprises go back as fix-spec or fix-code decisions. No slice, no push.
-
-## Audit and escalation (manual)
-
-No Hardening agent: the codebase will be one to six modules deep for a long time, and the audit is worth a human's judgment precisely there. You are the whole-system reviewer.
-
-**Audit**, every 3–4 delivered modules: read the entire diff since the last audit and work through `.ai/hardening/CHECKLIST.md` (boundary leaks, event drift, outbox gaps, idempotency, missing error paths, security, cards overstating the code, `OPEN.md` regressions). Blocking findings become fix sessions (findings report pasted into a Vibe Code Web session); advisory findings go to `OPEN.md`. Evidence rule: a finding only counts when you can quote file + line + snippet; you are the quote-check.
-
-**Escalation**, when a module exhausts its three runs (or a check cannot pass without breaking a boundary): a Vibe Code session you drive. Input: failing scenario, trimmed output of all attempts, module diff. One verdict:
-
-| Verdict | Meaning | Next step |
-|---|---|---|
-| `fix-code` | Implementation wrong; diagnosis names cause and files | One extra Coder round with the diagnosis |
-| `fix-contract` | A dependency's schema or card doesn't match reality | Stops; you decide |
-| `fix-spec` | Requirements or Gherkin contradict or are untestable | Stops; back to Gate A |
-
-One escalation per module: at most three Coder runs + one escalation session. Evidence thin: prefer fix-code with stated uncertainty over inventing a contract or spec problem.
-
-Automation trigger, revisited at the first audit that finds itself repeating the previous one, or beyond ~6 delivered modules: turn CHECKLIST.md into a Hardening agent prompt (the evidence rules already fit an agent).
-
-`.ai/hardening/OPEN.md` is the audit's only memory: unresolved advisory findings, capped at ~30 lines. Nothing else reads it.
-
-## Self-healing (theoretical mode, off by default)
-
-Documentation only until a heal-class failure has actually repeated,
-the earn rule applies. Nothing below is built.
-
-```text
-trigger: failed "chain" run, or a cron watchdog
-  1. Reproduce: rerun the chain, capture the first red, trimmed
-  2. Classify (one narrow chat, the healer prompt):
-     flake | env-drift | code-bug | contract
-  3. flake -> rerun x3; still flaky: quarantine, line in OPEN.md, report
-  4. env-drift -> patch the drifted artifact; chain + Infection >=
-     baseline; card facts regenerated
-  5. code-bug / contract -> never auto-patched; issue + report; the
-     normal build flow (or Gate A) handles it
-  6. green patch -> PR "heal: <class> (<check>)"; required chain runs
-  7. merge per the ladder below
-  8. HEALS.md log: class, check, diff size; > K per week ->
-     healing switches itself off, human looks
-```
-
-Autonomy ladder:
-
-- **L1:** healer opens the PR, chain green, you merge. Gate B shrinks to
-  reading a diff.
-- **L2 (the theoretical step):** the bot auto-merges, only when all of:
-  diff within the allowlist (lockfiles, config defaults, test
-  quarantine), ~50 lines max, Infection not worse, card facts match,
-  class is flake or env-drift. Anything else falls back to L1. Merged to
-  main is "launched" in this phase; a real launch step appears only if
-  a staging environment ever exists.
-- **L3 (auto-heal anything): rejected.** The stops list (pricing, VAT,
-  auth, events, contracts) is inherited verbatim by the healer; those
-  classes never auto-merge.
-
-What it bends, stated rather than hidden: L2 contradicts "you don't push
-what you haven't seen work", the human Gate B, and branch protection as
-law (the bot needs a bypass). The design answer is an explicit exception
-clause: the patch class gets scriptified acceptance (chain + scope +
-mutation checks stand in for your eyes); everything outside it keeps the
-human gates. Whether scripts can substitute human acceptance for that
-narrow class is itself an experiment arm. In a dev-only project with no
-users, nothing breaks on its own, which is exactly why this stays
-theoretical.
-
-## Module cards
-
-`MODULE.md` is how the next module learns about this one. `ai:deliver` generates the facts and the Coder writes only *Purpose* and *Integration notes*:
-
-| Section | Source |
+| Area | Current state |
 |---|---|
-| Depends on | Coder, enforced by a generated arch test |
-| Consumes / Publishes | Scan of listener type-hints and `event(...)` calls |
-| HTTP routes | `php artisan route:list --name=<slug>. --json` |
-| Tables | Module migrations |
-| Config/env | `config()` / `env()` keys used in the module |
+| Requirements policy | `requirements/STANDARD.md` defined |
+| Feature structure | `requirements/TEMPLATE.md` defined |
+| Ambiguity rules | Starter YAML defined; manual application until a linter exists |
+| Existing feature specifications | Retained unchanged as legacy reference material |
+| Role prompts and Skills | Unchanged; migration deferred |
+| Linter and specification workflow | Not implemented |
+| Hooks | Not implemented; later convenience layer only |
+| Application and verification assets | Not implemented |
+| Delivery and operations | Target flow only |
 
-A mismatch between the card and the generated facts blocks delivery. `SYSTEM_MAP.md` concatenates all cards with the commit hash and is never edited by hand. Agents for the next module load `SYSTEM_MAP.md` plus only the cards and schemas of modules they depend on.
+## Improvement rule
 
-Every published contract (`schema.json`) carries a `version` field. The storefront pins it when generating types, so contract drift is a failed frontend build, not a runtime surprise.
-
-## Hallucination controls
-
-Every LLM output gets verified by a script or by you.
-
-| Stage | Risk | Check |
-|---|---|---|
-| Requirements | Invented rules | Each rule cites `[I-n]` from `INSTRUCTIONS.md`; one requirement per `[R-n]`; a script rejects missing or unknown citations, conjunctions in a rule, and modal verbs. Each `[E-n]` cites an `[R-n]` and states its outcome. Gate A requires empty *Open questions*. |
-| Gherkin | Missing or extra scenarios | Each `Rule:` carries `[R-n]`, each edge-case scenario `@E-n`; a script checks coverage both ways and rejects the conventions.md vague-word list in spec files. You skim. |
-| External APIs | Invented endpoints/fields | `.ai/vendors/<system>.md` is the only API source; `Http::preventStrayRequests()`; sandbox run before delivery. |
-| Code | Non-existent classes or packages | PHPStan level 8, arch tests; `composer.json` protected. |
-| Tests | Tests that can't fail | Tester derives the suite blind to the implementation, from the approved spec only; `Http::fake()` only for external systems; Infection on the module; the Coder never sees test source. |
-| `MODULE.md` | Card lies | Facts generated and diffed. |
-| Manual audit | False findings | Every finding quotes file + line + snippet, verified against the file before being recorded; drop anything you can't quote. |
-| Missed events | Silent event loss | Outbox row required in the same transaction; a script red-flags a state change that should have published but has no outbox row. |
-| Double application | Duplicate delivery | Every listener asserts the dedup check exists; the queue-driver suite kills a consumer mid-handler and asserts redelivery with no double effect. |
-
-Requirements, Gherkin and Tester run with picker defaults; the role prompts, not parameter tuning, make the outputs mechanical. "I don't know" is a valid answer; answer the questions instead of re-running the agent.
-
-## Lessons
-
-Ordered by how much they save.
-
-- **You think, agents transcribe.** Edge cases get settled in the requirements discussion; Gherkin and code follow mechanically, with fewer failed attempts. The discussion runs in a chat you already pay for, so it costs no API tokens at all.
-- **Draft, not transcript.** Each chat turn sends the current draft and your last answer, never the history.
-- **The spec is the contract; the Tester owns its execution.** The Tester derives the suite blind to the code; the Coder sees failure reports only; the chain is the grader.
-- **Cheapest check first.** The Coder loop runs `php -l`, Pint, PHPStan, Pest, Infection in that order and returns only the first failing check, trimmed to the failing item and the first stack trace.
-- **Boilerplate by generators.** `make:module` and the `make:module:*` commands, TypeScript types from `schema.json`; agents only fill in logic.
-- **Small Coder context.** The module folder, the dependency cards and schemas it needs, and nothing else up front; the session reads further files on demand.
-- **Stable prefix first.** Guardrail + conventions + template, then the task, so the provider cache stays warm. Keep one model per role so the cache stays warm.
-- **Batched whole-system review.** One manual audit per 3–4 modules instead of one review each; escalation at most once per module.
-- **Hard caps.** Three attempts + one escalation session per module; low-volume roles; the subscription plan is the ceiling — no key, no top-up, no runaway spend.
-- **Measure by module.** The audit counts modules delivered and rework rounds; there is no per-token meter on the subscription path, and none is needed.
-- **Deterministic where possible.** Approval, card facts, `SYSTEM_MAP.md`, citations and coverage are scripts.
-
-## Models and harness
-
-Default access is the browser: Work chats and Vibe Code Web sessions run
-on the Vibe subscription, nothing to install, no credentials to manage.
-Development is the whole project. Every role is a browser chat or a
-cloud coding session on the Vibe subscription: no API key, no
-`config/ai.php`, no pay-per-token spend, none planned. The table says
-which model to pick per role; roles stay on different model families.
-
-| Role | Model | Why |
-|---|---|---|
-| Requirements | `mistral-5-flash` | Low volume, hybrid reasoning; escalate to `mistral-large-4` for tangled domains |
-| Gherkin | `mistral-5-nano` | Mechanical derivation, cheapest per call |
-| Tester | `mistral-5-flash` | Suite derivation and gap probing; different family from the Coder |
-| Coder | `deepseek-v4.1-flash-1017` | Highest volume, cheapest, built for agentic coding, 1M context |
-| Coder escalation | `mistral-large-4` | The rare hard run: most capable agentic-coding model |
-
-Out of scope, reference only — never built, nothing in this repo
-depends on it: a pay-per-token scripted path (API key from
-console.mistral.ai, prepaid credit without auto top-up, a
-`config/ai.php` with roles/models/budgets, `ai:requirements` and
-`ai:gherkin` as API-call wrappers, `spend.csv` accounting) and a local
-CLI harness (Pi, one worktree per run). Any future scale-out starts
-from this paragraph, not from code.
-
-## Getting started
-
-1. Skeleton in a browser coding session, AI-driven like everything else: Laravel app, `make:module`, `.githooks`, `docker-compose.yml` + `database/bootstrap.sql` (schemas and roles as code, never hand-created), pest arch tests, a scenario-coverage check, one CI workflow running the chain.
-2. Review `.ai/conventions.md` and the role prompts (requirements, gherkin, tester, coder; healer is theoretical).
-3. Run `Catalog` through Minimal mode end to end: INSTRUCTIONS.md -> requirements chat -> Gate A -> Gherkin chat -> Tester chat -> build session -> Gate B slice -> commit.
-4. Then `Merchant`, `Checkout`, `SalesOrder`, `Accounting`, same way.
-5. Automate what repeated in steps 3-4, deterministic scripts only: the coverage check, MODULE fact diffs, `ai:deliver` fact collection. The chats stay chats; there is no pay-per-token path to grow into.
-
-## Design rationale
-
-**Verification before code, and again after.** You own the oracle twice: Gate A pins intent (approved requirements and edge cases), Gate B accepts behavior (the slice). No agent writes or grades its own tests, so the Coder can't pass by bending them, and no module ships without a human watching it work.
-
-**Borrowed from Compound Engineering** (Every): the plan is the primary artefact, and every failure should make the next build easier. **Not borrowed:** self-fixing implementers and parallel post-hoc reviewers; here verification is locked before implementation, and improvement is one convention line: the same failure twice earns a check.
-
-**Accepted risks:**
-- **You are the bottleneck.** The pipeline can't outrun the requirements discussion or the acceptance slice; two deliberately blocking gates out of a ten-step flow is the budget for that, not a cure.
-- **Machinery costs before it pays.** Minimal mode is the default: every automation is earned by a repeated manual step or a skipped check; the audit stays manual until it demonstrably repeats itself.
-- **One provider.** Model availability is one vendor's catalog, and vendors retire models. Mitigated by model-per-role config lines and the audit's spend/model trend check.
-- **One deployment unit.** The pipeline assumes the single Laravel app; extracting a service invalidates some per-module conventions and needs a pipeline decision, not just a deploy change.
-- **Testable isn't everything.** UX quality, performance and search relevance sit outside the suite; Gate B is the only behavioral check, five minutes of it.
+When the same failure repeats, propose a deterministic check or a canonical
+policy change through a pull request. Record the evidence and affected
+requirement IDs. Agents do not activate their own improvements, and new
+automation is added only when it removes a repeated manual failure.

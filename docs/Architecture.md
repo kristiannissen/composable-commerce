@@ -65,7 +65,7 @@ Reliability, decided once as infrastructure:
   processed_events table and treats duplicates as no-ops. Bounded
   retries with backoff, then a dead-letter path; a business-level
   variant already exists (SalesOrderRequiresManualAction).
-- Both mechanisms are exercised by one Behat suite running a real queue
+- Both mechanisms are exercised by an integration suite running a real queue
   driver: kill a consumer mid-handler, assert redelivery and no double
   application.
 
@@ -104,17 +104,15 @@ Frontend.md (planned).
 
 ## Testing
 
-- Approved Gherkin (.feature per module) runs as the acceptance test
-  via Behat, against a hand-written, protected step library
-  (tests/Behat/Steps/). No LLM and no module owns step definitions;
-  modules supply fixture builders only. Http::fake() only for external
-  systems.
+- Verification assets derive from approved requirement IDs under
+  `requirements/STANDARD.md`; acceptance evidence traces to those IDs in
+  both directions.
 - Pest arch tests enforce module boundaries (Depends on: lines and
   the schema rules above).
-- Unit tests cover VIES failures, VAT rules, outbox writes, listener
-  idempotency with fake vendor responses.
-- Cheapest check first in every loop: php -l, Pint, PHPStan, Pest,
-  arch, Behat --strict.
+- Unit and integration tests cover VIES failures, VAT rules, outbox writes,
+  and listener idempotency with fake vendor responses and a real queue
+  driver where required. Http::fake() is used only for external systems.
+- Cheapest check first in every loop: php -l, Pint, PHPStan, Pest, arch.
 
 ## Scaling path
 
