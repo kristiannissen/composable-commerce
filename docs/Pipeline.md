@@ -100,7 +100,7 @@ current skeleton.
 | Requirements policy | `requirements/STANDARD.md` defined |
 | Feature structure | `requirements/TEMPLATE.md` defined |
 | Ambiguity rules | Starter YAML defined; manual application until a linter exists |
-| Existing feature specifications | Retained unchanged as legacy reference material |
+| Feature specifications | Legacy frontend/backend files removed; new features start from `TEMPLATE.md` |
 | Role guides | Four Skills defined; refinement from real usage deferred |
 | `.ai/` | Only shared conventions and external-system fact guidance retained |
 | Linter and specification workflow | Not implemented |

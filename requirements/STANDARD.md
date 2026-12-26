@@ -9,8 +9,9 @@ and adds the project-specific boundary and ambiguity rules below.
 
 This is an ISO-informed working standard, not a claim of formal ISO
 conformity. `TEMPLATE.md` is a local template, not a standard artefact.
-Existing feature files remain reference material until they are rewritten
-and approved under this policy; see `README.md`.
+Legacy frontend/backend feature files have been removed; `product-schema/` is
+preserved as shared contract material. New feature files must follow this
+policy; see `README.md`.
 
 ## Document classes and filtering scope
 

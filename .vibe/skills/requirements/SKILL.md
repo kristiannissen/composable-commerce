@@ -42,8 +42,9 @@ baseline review package, never implementation code.
   invent facts, or approve your own output.
 - Do not rewrite ambiguous wording, alter filtering rules, or create an
   exception to suppress a finding.
-- Existing feature files are legacy reference material until rewritten and
-  approved under the current standard.
+- Legacy frontend/backend feature files have been removed. Start new features
+  from `TEMPLATE.md` and preserve `product-schema/` unless a reviewed change
+  explicitly alters it.
 
 ## Inputs
 

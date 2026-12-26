@@ -20,9 +20,11 @@ Skills:
 - The linter, hooks, workflows, application code, and operational automation
   remain deferred.
 
-Existing feature files are reference material, not approved baselines under
-the new standard. Implementation waits for requirements that have been
-rewritten, reviewed, and approved under `requirements/STANDARD.md`.
+Legacy frontend/backend feature specifications have been removed.
+`requirements/product-schema/` is preserved as shared contract material. No
+feature specifications or approved baselines exist; start new features from
+`requirements/TEMPLATE.md` and approve them under `requirements/STANDARD.md`.
+Implementation waits for a new approved baseline.
 
 ## Repository organisation
 
@@ -34,6 +36,7 @@ and **implementation**:
 | `CONTEXT.md` | Canonical index of authoritative project context and role guides. |
 | `requirements/` | Feature intent, boundaries, approval status, and traceability. Start with `STANDARD.md`, `TEMPLATE.md`, and `README.md`. |
 | `requirements/rules/` | Versioned, machine-readable rules shared by reviewers, Skills, and future CI checks. |
+| `requirements/product-schema/` | Preserved shared product contract material. |
 | `docs/Pipeline.md` | The target SDD workflow, role boundaries, sandbox isolation, stops, and deferred automation. |
 | `docs/Architecture.md` | The sole detailed technical architecture reference: services, contracts, data, HTTP, storefront, and testing. |
 | `.vibe/skills/` | Four role guides: requirements, implementation, verification, and operations. |
@@ -117,7 +120,7 @@ that CI passed.
 - Implement the requirements linter and its tests, then add the required
   specification workflow.
 - Add convenience hooks only after the canonical checks exist.
-- Rewrite existing feature specifications from `TEMPLATE.md` and approve new
-  baselines before implementation.
+- Create new feature specifications from `TEMPLATE.md` and approve baselines
+  before implementation.
 - Add application scaffolding, independent verification, delivery, and
   operational automation incrementally.
