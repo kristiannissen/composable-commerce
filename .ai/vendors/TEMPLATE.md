@@ -16,4 +16,4 @@ Sections:
 Rules:
 - Field names are copied from the API, never paraphrased.
 - No examples beyond what the docs show; agents extrapolate enough already.
-- Stale evidence (> 6 months) is a finding for the audit to flag.
+- Stale evidence (> 6 months) is a finding for review.

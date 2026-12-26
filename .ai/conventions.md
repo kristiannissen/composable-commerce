@@ -2,6 +2,16 @@
 
 These rules apply to every role and session. Breaking them is a failed run.
 
+## Role guides
+
+- `.vibe/skills/` contains four guides: requirements, implementation,
+  verification, and operations. Use only the assigned Skill and mode in a
+  fresh session.
+- Verification `derive` and `verify` modes, and operations `triage` and
+  `learn` modes, never share a session with implementation.
+- Skill instructions and `allowed-tools` declarations do not widen session or
+  repository permissions.
+
 ## Shape
 
 - Standalone services speak only through events. No shared code or Shared
