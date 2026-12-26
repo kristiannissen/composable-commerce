@@ -1,9 +1,9 @@
 # Composable Commerce
 
-A headless B2B commerce platform developed through browser-based,
-specification-driven work, isolated coding sessions, and deterministic
-quality gates. The project is currently building its requirements and
-delivery skeleton; no service has been delivered.
+A headless B2B commerce platform developed through **specification-driven
+development (SDD)**, browser-based agent sessions, and deterministic quality
+gates. The repository currently contains the requirements and delivery
+skeleton; no service has been delivered.
 
 ## Current phase
 
@@ -18,53 +18,74 @@ This pass defines the requirements governance skeleton only:
   not changed or added in this phase.
 
 Existing feature files are reference material, not approved baselines under
-the new standard. New implementation waits for a requirement baseline that
-has been rewritten, reviewed, and approved under `requirements/STANDARD.md`.
+the new standard. Implementation waits for requirements that have been
+rewritten, reviewed, and approved under `requirements/STANDARD.md`.
 
-## Architecture
+## Repository organisation
 
-Stateless, standalone services communicate through events and published
-`schema.json` contracts. They share no code or module. Data is partitioned
-into one database schema and DB role per service; cross-service tables,
-foreign keys, and queries are prohibited.
+The repository separates **intent**, **technical design**, **agent behaviour**,
+and **implementation**:
 
-| Service | Responsibility | Publishes | Consumes |
-|---|---|---|---|
-| Catalog | Products/variants, search docs, signed prices | `ProductUpdated` | — |
-| Merchant | B2B accounts, CVR + VIES validation, discounts | `MerchantApproved` | — |
-| Checkout | Cart validation (MOQ, pack sizes), VAT, order creation | `SalesOrderPlaced` | — |
-| SalesOrder | Order ledger, state machine | `SalesOrderInvoiced`, `SalesOrderRequiresManualAction` | `SalesOrderPlaced` |
-| Accounting | Invoice sync, idempotency, manual-action handling | — | `SalesOrderPlaced` |
-| Notification | Alerts for manual-action orders | — | `SalesOrderRequiresManualAction` |
+| Path | Purpose |
+|---|---|
+| `requirements/` | Feature intent, boundaries, approval status, and traceability. Start with `STANDARD.md`, `TEMPLATE.md`, and `README.md`. |
+| `requirements/rules/` | Versioned, machine-readable rules shared by reviewers, Skills, and future CI checks. |
+| `docs/Pipeline.md` | The target SDD workflow, role boundaries, sandbox isolation, stops, and deferred automation. |
+| `docs/Architecture.md` | The sole detailed technical architecture reference: services, contracts, data, HTTP, storefront, and testing. |
+| `AGENTS.md` | Entry rules for any agent working in the repository. |
+| `.ai/conventions.md` | Shared enforcement rules covering architecture, requirements, verification, and honest reporting. |
+| `.ai/prompts/` | Existing role prompts, retained unchanged until their later Skills migration. |
+| `.ai/vendors/` | Authoritative facts about external APIs; agents must not invent missing facts. |
+| `.ai/hardening/` | Audit and escalation guidance. |
+| `apps/` and `tests/` | Planned application and independently owned verification assets. |
+| `.githooks/` and `.github/` | Planned convenience hooks and authoritative CI enforcement. |
 
-The storefront is headless: static-first with selective server rendering and
-HMAC-signed requests through one gateway. Net prices never render for
-anonymous visitors. Frontend types are generated from service contracts so
-contract drift fails the build.
+Read [the technical architecture](docs/Architecture.md) for system design.
+Read [the delivery pipeline](docs/Pipeline.md) for the process in detail.
 
-See `docs/Architecture.md` for the technical boundaries.
+## Why spec-driven development
 
-## Requirements governance
+AI can produce implementation quickly, but that speed also amplifies unclear
+intent. SDD moves the decisive work upstream: agree **what must be true**, who
+owns it, and how it will be verified before implementation starts.
 
-New requirements are informed by
-[ISO/IEC/IEEE 29148](https://www.iso.org/obp/ui/es/#!iso:std:72089:en)
-and the local rules in `requirements/STANDARD.md`. This is an ISO-informed
-process, not a claim of formal conformity.
+1. **Intent before implementation.**
+   Requirements are informed by
+   [ISO/IEC/IEEE 29148](https://www.iso.org/obp/ui/es/#!iso:std:72089:en):
+   necessary, unambiguous, singular, verifiable, feasible, and traceable.
+   The human owner collaborates on intent and approves a versioned baseline.
+   This is an ISO-informed process, not a claim of formal conformity.
 
-The local quality gate adds robust ambiguity filtering:
+2. **Boundaries before generation.**
+   Every feature defines its actors, ownership, inputs and outputs, data,
+   dependencies, failure behaviour, consistency, measurable limits, and
+   out-of-scope behaviour. These boundaries reduce the gaps that an agent
+   would otherwise fill with guesses. An out-of-scope list alone is not
+   enough; interfaces and owners must also be explicit.
 
-- Binding requirements use `shall` and an observable result.
-- `should` is prohibited in normative requirements.
-- `may` is allowed only for an explicit permission with a defined boundary.
-- Filtering is scoped to normative sections, with informative discussion
-  treated separately.
-- Findings are returned to the author; automation never guesses or silently
-  rewrites requirements.
-- Every requirement has a unique ID, source, boundary, and verification
-  method, with traceability in both directions.
+3. **Clear obligations with ambiguity control.**
+   Binding requirements use `shall` and an observable result. `should` is
+   prohibited in normative requirements, and `may` is reserved for explicit
+   permissions. Scoped ambiguity filtering supports the standard; it does not
+   replace human review or the other requirement qualities. Findings return
+   to the author rather than being silently rewritten by automation.
 
-The machine-readable starter list supports the policy; it does not replace
-human review or the other 29148 quality characteristics.
+4. **Independent verification and traceability.**
+   Requirement IDs connect sources and boundaries to verification assets,
+   implementation, and acceptance evidence. Verification derivation is blind
+   to the implementation, and a separate verifier checks the integrated
+   change. No agent grades its own work.
+
+5. **Isolation with deterministic enforcement.**
+   Each task receives a fresh sandbox and branch. Reviewed Git artefacts are
+   the hand-off between roles. Skill instructions guide behaviour, while
+   sandbox scope, protected paths, CODEOWNERS, and required CI checks enforce
+   the boundaries.
+
+6. **Learning through reviewed change.**
+   Verification and operational feedback can propose improvements to
+   requirements, rules, tests, or Skills. Repeated failures earn deterministic
+   checks, but agents never activate their own improvements.
 
 ## Target delivery flow
 
@@ -81,38 +102,9 @@ Stakeholder inputs
   -> operational feedback and reviewed improvement proposals
 ```
 
-Only the documentation and rules skeleton currently exists. Until the
-linter and required workflows are implemented, reviews must state that
-checks were manual and must not claim that CI passed. See
-`docs/Pipeline.md` for the target roles, isolation, stops, and deferred work.
-
-## Repository map
-
-```text
-composable-commerce/
-├── AGENTS.md
-├── README.md
-├── docs/
-│   ├── Architecture.md              # Technical and data boundaries
-│   └── Pipeline.md                  # Target flow and current skeleton status
-├── .ai/
-│   ├── conventions.md               # Shared agent enforcement rules
-│   ├── prompts/                     # Existing prompts; unchanged in this phase
-│   ├── vendors/                     # Authoritative external API facts
-│   └── hardening/                   # Audit and escalation guidance
-├── requirements/
-│   ├── README.md                    # Index, status, and baseline register
-│   ├── STANDARD.md                  # Canonical requirements policy
-│   ├── TEMPLATE.md                  # Blank feature template
-│   ├── rules/ambiguity.yml          # Starter machine-readable filter rules
-│   ├── frontend/                    # Existing files; rewrite before use
-│   ├── backend/                     # Existing files; rewrite before use
-│   └── product-schema/              # Existing shared contract material
-├── apps/                            # Planned
-├── tests/                           # Planned; independently owned
-├── .githooks/                       # Planned; convenience checks only
-└── .github/                         # Planned; authoritative CI enforcement
-```
+The current skeleton does not execute this flow. Until the linter and required
+workflows exist, reviews must state that checks were manual and must not claim
+that CI passed.
 
 ## Deferred work
 
